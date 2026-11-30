@@ -454,3 +454,14 @@ summary > .scr-sec__sum + .scr-sec__chev { margin-right: 4px; }
 .scr-tab + .scr-tab { margin-top: 0; }
 .scr-tab + .scr-tab, .scr-cards > li + li, .scr-lvs > li + li { border-top: 1px solid var(--a-line); }
 .scr-stepbox { border: 0; border-radius: 0; padding: 4px 0 0; background: none; }
+
+/* the new letter box: a picture slot, the letter and "הוספה" */
+.scr-lcard--add:has(.scr-lcard__new) { height: auto; }
+.scr-lcard__new { display: grid; gap: 6px; padding: 6px; border: 1.5px solid #E33563; border-radius: 12px; background: #fff; }
+.scr-lcard__newpic { height: 64px; display: grid; place-content: center; justify-items: center; gap: 2px; border: 1.5px dashed #D9D6EE; border-radius: 8px; background: #F7F6FC; color: #6B6890; font-size: 12px; cursor: pointer; overflow: hidden; }
+.scr-lcard__newpic:hover { border-color: #E33563; color: #E33563; }
+.scr-lcard__newpic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.scr-lcard__newpic img { width: 100%; height: 64px; object-fit: contain; }
+.scr-lcard__new .scr-lcard__in { height: 36px; border: 1px solid #D9D6EE; border-radius: 8px; font-size: 18px; }
+.scr-lcard__new .scr-lcard__in:focus { border-color: #E33563; outline: none; }
+.scr-lcard__ok { height: 30px; border: 0; border-radius: 8px; background: #E33563; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }

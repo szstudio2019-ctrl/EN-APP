@@ -106,6 +106,7 @@
     const durations = new Map();
     let mark = null; // the quick marking of the song: { key }
     let pop = null; // a small popover
+    let newPic = null; // the picture picked for a letter not added yet { url, name }
 
     // the screen's data: read from `scr`, or from what it had before (nothing is written until something changes)
     function build(it) {
@@ -313,7 +314,7 @@
         let list;
         if (type === 'letter') {
           list = `<ol class="scr-grid">${items.map((l, j) => { const pic = (L.pics || {})[l]; const src = pic ? ctx.urls.get(`pic:${l}`) || '' : `assets/cards/card-${esc((l || '').toLowerCase())}.webp`; return `<li class="scr-lcard" data-sort-group="xi:${key}:${n}"><button type="button" class="w-handle" data-drag aria-label="גרירה">${ICON.grip}</button><button type="button" class="scr-lcard__main" data-lcard="${n}:${j}"><img src="${src}" alt="" onerror="this.style.visibility='hidden'"><b dir="ltr">${esc(l)}</b></button><span class="scr-lcard__snd"><label class="scr-ib${ctx.urls.has(`word:${l}`) ? ' is-on' : ''}" title="העלאת קובץ שמע של ${esc(l)}" aria-label="העלאת קובץ שמע של ${esc(l)}">${ICON.cloud}<input class="sr-only" type="file" accept="audio/*" data-wfile="${esc(l)}"></label>${btn(`data-item-rec="${esc(l)}"`, `הקלטת ${l}`, 'mic', ctx.urls.has(`word:${l}`) ? ' is-on' : '')}</span>${btn(`data-arr-del="levels.list.${n}.items|${j}"`, `מחיקת ${l}`, 'trash', ' scr-hov')}</li>`; }).join('')}
-            <li class="scr-lcard scr-lcard--add">${pop && pop.type === 'addLetter' && pop.key === key && pop.n === n ? `<input dir="ltr" maxlength="3" class="scr-lcard__in" data-add-letter="${n}" placeholder="אות" aria-label="אות חדשה">` : `<button type="button" class="scr-lcard__plus" data-add-letter-open="${n}">${ICON.plus}אות</button>`}</li></ol>`;
+            <li class="scr-lcard scr-lcard--add">${pop && pop.type === 'addLetter' && pop.key === key && pop.n === n ? `<div class="scr-lcard__new" data-new-box="${n}"><label class="scr-lcard__newpic" title="העלאת תמונה לאות" aria-label="העלאת תמונה לאות החדשה">${newPic ? `<img src="${newPic.url}" alt="">` : `${ICON.img}<span>תמונה</span>`}<input class="sr-only" type="file" accept="image/*" data-new-pic="${n}"></label><input dir="ltr" maxlength="3" class="scr-lcard__in" data-add-letter="${n}" placeholder="אות" aria-label="אות חדשה"><button type="button" class="scr-lcard__ok" data-add-letter-ok="${n}">הוספה</button></div>` : `<button type="button" class="scr-lcard__plus" data-add-letter-open="${n}">${ICON.plus}אות</button>`}</li></ol>`;
         } else {
           list = `<ol class="scr-items">${items.map((x, j) => {
             let extra = '';
@@ -477,6 +478,29 @@
         if (t.dataset.songT != null) return; // on change
         if (t.matches('[data-st-name]')) refreshPreview(key);
       });
+      const addLetter = (key, inp) => {
+        const v = inp.value.trim();
+        if (!v) return false;
+        const n = Number(inp.dataset.addLetter);
+        const m = ensure(part(key));
+        m.levels.list[n].items.push(v);
+        if (newPic) { ctx.urls.set(`pic:${v}`, newPic.url); m.levels.pics = m.levels.pics || {}; m.levels.pics[v] = newPic.name; newPic = null; }
+        touched(key, true);
+        focus(`[data-add-letter="${n}"]`);
+        return true;
+      };
+      let boxDown = 0;
+      root.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('[data-new-box]')) boxDown = Date.now(); }, true);
+      // leaving the new box with a letter typed adds it too (not only Enter)
+      root.addEventListener('focusout', (e) => {
+        const t = e.target;
+        if (!t.dataset || t.dataset.addLetter == null) return;
+        const box = t.closest('[data-new-box]');
+        if (box && e.relatedTarget && box.contains(e.relatedTarget)) return;
+        if (box && Date.now() - boxDown < 400) return; // a click on the picture slot
+        const key = keyOf(t);
+        if (key && t.value.trim()) setTimeout(() => addLetter(key, t), 0);
+      });
       root.addEventListener('change', (e) => {
         const t = e.target;
         const key = keyOf(t);
@@ -486,6 +510,7 @@
         if (t.dataset.songT != null) { ensure(it).song.letters[Number(t.dataset.songT)].t = parseT(t.value); touched(key, true); return; }
         const f = t.files && t.files[0];
         if (!f) return;
+        if (t.dataset.newPic != null) { newPic = { url: URL.createObjectURL(f), name: f.name }; const lab = t.closest('label'); lab.querySelectorAll('svg, span, img').forEach((x) => x.remove()); lab.insertAdjacentHTML('afterbegin', `<img src="${newPic.url}" alt="">`); const inp = lab.parentElement.querySelector('[data-add-letter]'); if (inp) inp.focus(); return; }
         if (t.matches('[data-zmedia]')) { const name = f.name; ctx.urls.set(`zmedia:${name}`, URL.createObjectURL(f)); const m = ensure(it); m.zebra.media = name; touched(key, true); return; }
         if (t.dataset.voiceFile) { ctx.urls.set(`voice:${key}:${t.dataset.voiceFile}`, URL.createObjectURL(f)); const m = ensure(it); setPath(m, `${t.dataset.voiceFile === 'zebra' ? 'zebra' : 'instr'}.voice`, f.name); touched(key, true); return; }
         if (t.matches('[data-song-file]')) {
@@ -513,8 +538,8 @@
         if (mark && (e.key === ' ' || e.key === 'Escape') && !t.matches('input, textarea, [contenteditable]')) { e.preventDefault(); if (e.key === ' ') stamp(mark.key); else stopMark(); return; }
         if (!key) return;
         if (t.dataset.item && e.key === 'Enter') { e.preventDefault(); const [n, j] = t.dataset.item.split(':').map(Number); const m = ensure(part(key)); if (j === m.levels.list[n].items.length - 1) { m.levels.list[n].items.push(''); touched(key, true); focus(`[data-item="${n}:${j + 1}"]`); } else focus(`[data-item="${n}:${j + 1}"]`); return; }
-        if (t.dataset.addLetter != null && e.key === 'Enter') { e.preventDefault(); const v = t.value.trim(); if (!v) return; const n = Number(t.dataset.addLetter); ensure(part(key)).levels.list[n].items.push(v); touched(key, true); focus(`[data-add-letter="${n}"]`); return; }
-        if (t.dataset.addLetter != null && e.key === 'Escape') { closePop(); ctx.redraw(); }
+        if (t.dataset.addLetter != null && e.key === 'Enter') { e.preventDefault(); addLetter(key, t); return; }
+        if (t.dataset.addLetter != null && e.key === 'Escape') { newPic = null; closePop(); ctx.redraw(); }
         if (t.dataset.rt && t.getAttribute('aria-multiline') === 'false' && e.key === 'Enter') e.preventDefault();
       });
       root.addEventListener('click', (e) => {
@@ -546,6 +571,7 @@
         if ((v = q('data-lv-menu')) != null) { e.preventDefault(); lvMenu(key, Number(v), t.closest('button')); return; }
         if ((v = q('data-lv-dup')) != null) { const m = ensure(it); const n = Number(v); m.levels.list.splice(n + 1, 0, clone(m.levels.list[n])); closePop(); touched(key, true); return; }
         if ((v = q('data-lv-del')) != null) { closePop(); guard(key, () => { ensure(it).levels.list.splice(Number(v), 1); touched(key, true); }); return; }
+        if ((v = q('data-add-letter-ok')) != null) { const inp = t.closest('[data-new-box]').querySelector('[data-add-letter]'); if (!addLetter(key, inp)) inp.focus(); return; }
         if ((v = q('data-add-letter-open')) != null) { pop = { type: 'addLetter', key, n: Number(v) }; ctx.redraw(); focus(`[data-add-letter="${v}"]`); return; }
         if ((v = q('data-slt-menu')) != null) { songLetterPop(key, it, Number(v), t.closest('[data-slt-menu]')); return; }
         if ((v = q('data-lcard'))) { letterPop(key, it, v, t.closest('[data-lcard]')); return; }
