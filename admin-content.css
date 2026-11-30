@@ -1014,3 +1014,9 @@ b.w-tn__name { font-weight: 700; }
 .w-tn.is-off .w-tn.is-off > .w-tn__row { opacity: 1; }
 .w-ed__hidden { margin: -6px 0 14px; padding: 8px 12px; border-radius: 10px; background: #F4F3F9; color: #6B6890; }
 .w-ed__acts .w-toppub { margin-left: 6px; }
+
+/* the island card's menu: vertical dots in the card's top left corner */
+.w-items > .w-item { position: relative; }
+.w-items > .w-item > .w-body > .w-row > .w-morebtn { position: absolute; top: 6px; left: 6px; }
+.w-items > .w-item > .w-body > .w-row > .w-morebtn svg { transform: rotate(90deg); }
+.w-items > .w-item > .w-body > .w-pick { padding-left: 30px; }
