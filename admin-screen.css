@@ -465,3 +465,10 @@ summary > .scr-sec__sum + .scr-sec__chev { margin-right: 4px; }
 .scr-lcard__new .scr-lcard__in { height: 36px; border: 1px solid #D9D6EE; border-radius: 8px; font-size: 18px; }
 .scr-lcard__new .scr-lcard__in:focus { border-color: #E33563; outline: none; }
 .scr-lcard__ok { height: 30px; border: 0; border-radius: 8px; background: #E33563; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* a new letter card (picture slot + letter) beside the "+ אות" tile */
+.scr-lcard.is-new { height: auto; }
+.scr-lcard.is-new > .scr-lcard__new { height: 110px; grid-template-rows: 1fr auto; padding: 5px; }
+.scr-lcard.is-new .scr-lcard__newpic, .scr-lcard.is-new .scr-lcard__newpic img { height: auto; min-height: 0; }
+.scr-lcard.is-new .scr-lcard__newpic img { height: 100%; max-height: 62px; }
+.scr-lcard.is-new .scr-lcard__in { height: 30px; }
