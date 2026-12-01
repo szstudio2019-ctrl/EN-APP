@@ -1,0 +1,33 @@
+תרגול 2 - מילים עם magic e והאות u – 30 מילים
+קול: ZEBRA T_EN (מבטא אנגלי). <מילה>-syllables = הברות ואז המילה באותה הקלטה (מילים עם אותיות אדומות במסמך). צמדים: המילה הראשונה ואז השנייה.
+
+use.mp3 → use
+cube.mp3 → cube
+cute.mp3 → cute
+duke.mp3 → duke
+dune.mp3 → dune
+fuse.mp3 → fuse
+mule.mp3 → mule
+mute.mp3 → mute
+puke.mp3 → puke
+pure.mp3 → pure
+tube.mp3 → tube
+tune.mp3 → tune
+compute.mp3 → compute
+confuse.mp3 → confuse
+consume.mp3 → consume
+costume.mp3 → costume
+disuse.mp3 → disuse
+excuse.mp3 → excuse
+immune.mp3 → immune
+perfume.mp3 → perfume
+refuse.mp3 → refuse
+volume.mp3 → volume
+distribute.mp3 → distribute
+execute.mp3 → execute
+attribute.mp3 → attribute
+amuse-syllables.mp3 → amuse (הברות ואז המילה)
+bemuse-syllables.mp3 → bemuse (הברות ואז המילה)
+contribute-syllables.mp3 → contribute (הברות ואז המילה)
+overuse-syllables.mp3 → overuse (הברות ואז המילה)
+prosecute-syllables.mp3 → prosecute (הברות ואז המילה)

@@ -1,0 +1,39 @@
+תרגול 1 - מילים עם magic e והאות o – 36 מילים
+קול: ZEBRA T_EN (מבטא אנגלי). <מילה>-syllables = הברות ואז המילה באותה הקלטה (מילים עם אותיות אדומות במסמך). צמדים: המילה הראשונה ואז השנייה.
+
+bone.mp3 → bone
+dome.mp3 → dome
+hose.mp3 → hose
+home.mp3 → home
+joke.mp3 → joke
+nose.mp3 → nose
+note.mp3 → note
+pole.mp3 → pole
+rope.mp3 → rope
+rose.mp3 → rose
+vote.mp3 → vote
+broke.mp3 → broke
+drone.mp3 → drone
+globe.mp3 → globe
+quote.mp3 → quote
+slope.mp3 → slope
+smoke.mp3 → smoke
+stone.mp3 → stone
+stove.mp3 → stove
+enclose.mp3 → enclose
+explode.mp3 → explode
+expose.mp3 → expose
+hometown.mp3 → hometown
+notebook.mp3 → notebook
+oppose.mp3 → oppose
+promote.mp3 → promote
+remote.mp3 → remote
+suppose.mp3 → suppose
+tadpole.mp3 → tadpole
+episode.mp3 → episode
+indispose.mp3 → indispose
+interpose.mp3 → interpose
+alone-syllables.mp3 → alone (הברות ואז המילה)
+compose-syllables.mp3 → compose (הברות ואז המילה)
+envelope-syllables.mp3 → envelope (הברות ואז המילה)
+horoscope-syllables.mp3 → horoscope (הברות ואז המילה)

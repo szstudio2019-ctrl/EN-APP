@@ -1,0 +1,36 @@
+תרגול 2 - מילים עם magic e והאות a – 33 מילים
+קול: ZEBRA T_EN (מבטא אנגלי). <מילה>-syllables = הברות ואז המילה באותה הקלטה (מילים עם אותיות אדומות במסמך). צמדים: המילה הראשונה ואז השנייה.
+
+cake.mp3 → cake
+cave.mp3 → cave
+face.mp3 → face
+game.mp3 → game
+gate.mp3 → gate
+lake.mp3 → lake
+maze.mp3 → maze
+name.mp3 → name
+page.mp3 → page
+wave.mp3 → wave
+cupcake-syllables.mp3 → cupcake (הברות ואז המילה)
+backstage-syllables.mp3 → backstage (הברות ואז המילה)
+escape-syllables.mp3 → escape (הברות ואז המילה)
+inhale-syllables.mp3 → inhale (הברות ואז המילה)
+landscape-syllables.mp3 → landscape (הברות ואז המילה)
+mistake-syllables.mp3 → mistake (הברות ואז המילה)
+nickname-syllables.mp3 → nickname (הברות ואז המילה)
+pancake-syllables.mp3 → pancake (הברות ואז המילה)
+translate-syllables.mp3 → translate (הברות ואז המילה)
+animate-syllables.mp3 → animate (הברות ואז המילה)
+activate-syllables.mp3 → activate (הברות ואז המילה)
+calculate-syllables.mp3 → calculate (הברות ואז המילה)
+candidate-syllables.mp3 → candidate (הברות ואז המילה)
+complicate-syllables.mp3 → complicate (הברות ואז המילה)
+decorate-syllables.mp3 → decorate (הברות ואז המילה)
+demonstrate-syllables.mp3 → demonstrate (הברות ואז המילה)
+estimate-syllables.mp3 → estimate (הברות ואז המילה)
+generate-syllables.mp3 → generate (הברות ואז המילה)
+navigate-syllables.mp3 → navigate (הברות ואז המילה)
+operate-syllables.mp3 → operate (הברות ואז המילה)
+separate-syllables.mp3 → separate (הברות ואז המילה)
+investigate-syllables.mp3 → investigate (הברות ואז המילה)
+participate-syllables.mp3 → participate (הברות ואז המילה)
