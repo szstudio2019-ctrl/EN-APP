@@ -1,0 +1,91 @@
+הוקלט 01.12.2026 (לא נבדק באוזן):
+
+high.mp3  [זברה באנגלית (ZEBRA T_EN)]
+high.
+
+fight.mp3  [זברה באנגלית (ZEBRA T_EN)]
+fight.
+
+light.mp3  [זברה באנגלית (ZEBRA T_EN)]
+light.
+
+might.mp3  [זברה באנגלית (ZEBRA T_EN)]
+might.
+
+night.mp3  [זברה באנגלית (ZEBRA T_EN)]
+night.
+
+right.mp3  [זברה באנגלית (ZEBRA T_EN)]
+right.
+
+sight.mp3  [זברה באנגלית (ZEBRA T_EN)]
+sight.
+
+tight.mp3  [זברה באנגלית (ZEBRA T_EN)]
+tight.
+
+bright.mp3  [זברה באנגלית (ZEBRA T_EN)]
+bright.
+
+flight.mp3  [זברה באנגלית (ZEBRA T_EN)]
+flight.
+
+fright.mp3  [זברה באנגלית (ZEBRA T_EN)]
+fright.
+
+knight.mp3  [זברה באנגלית (ZEBRA T_EN)]
+knight.
+
+slight.mp3  [זברה באנגלית (ZEBRA T_EN)]
+slight.
+
+daylight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+day. light. ... daylight.
+
+delight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+dee. light. ... delight.
+
+flashlight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+flash. light. ... flashlight.
+
+highlight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+high. light. ... highlight.
+
+midnight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+mid. night. ... midnight.
+
+moonlight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+moon. light. ... moonlight.
+
+nightfall-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+night. fall. ... nightfall.
+
+nighttime-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+night. time. ... nighttime.
+
+outright-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+out. right. ... outright.
+
+spotlight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+spot. light. ... spotlight.
+
+starlight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+star. light. ... starlight.
+
+sunlight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+sun. light. ... sunlight.
+
+twilight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+twai. light. ... twilight.
+
+upright-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+up. right. ... upright.
+
+enlighten-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+en. light. en. ... enlighten.
+
+frightening-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+fright. en. ing. ... frightening.
+
+overnight-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+o. ver. night. ... overnight.

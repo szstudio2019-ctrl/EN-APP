@@ -1,0 +1,142 @@
+הוקלט 01.12.2026 (לא נבדק באוזן):
+
+action-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+ak. shun. ... action.
+
+fiction-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+fik. shun. ... fiction.
+
+mention-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+men. shun. ... mention.
+
+motion-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+mo. shun. ... motion.
+
+nation-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+nay. shun. ... nation.
+
+option-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+op. shun. ... option.
+
+section-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+sek. shun. ... section.
+
+station-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+stay. shun. ... station.
+
+affection-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+af. fek. shun. ... affection.
+
+ambition-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+am. bi. shun. ... ambition.
+
+attention-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+at. ten. shun. ... attention.
+
+attraction-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+at. trak. shun. ... attraction.
+
+conception-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+kon. sep. shun. ... conception.
+
+condition-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+kon. di. shun. ... condition.
+
+construction-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+kon. struk. shun. ... construction.
+
+correction-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+kor. rek. shun. ... correction.
+
+emotion-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+ee. mo. shun. ... emotion.
+
+location-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+lo. kay. shun. ... location.
+
+pollution-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+pol. loo. shun. ... pollution.
+
+position-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+po. zi. shun. ... position.
+
+relation-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+ree. lay. shun. ... relation.
+
+solution-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+so. loo. shun. ... solution.
+
+vacation-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+vay. kay. shun. ... vacation.
+
+additional-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+ad. di. shun. al. ... additional.
+
+celebration-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+se. le. bray. shun. ... celebration.
+
+concentration-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+kon. sen. tray. shun. ... concentration.
+
+definition-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+de. fi. ni. shun. ... definition.
+
+education-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+ed. yu. kay. shun. ... education.
+
+generation-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+je. ne. ray. shun. ... generation.
+
+information-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+in. for. may. shun. ... information.
+
+inspiration-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+in. spi. ray. shun. ... inspiration.
+
+introduction-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+in. tro. duk. shun. ... introduction.
+
+population-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+pop. yu. lay. shun. ... population.
+
+revolution-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+re. vo. loo. shun. ... revolution.
+
+situation-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+si. choo. ay. shun. ... situation.
+
+traditional-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+tra. di. shun. al. ... traditional.
+
+communication-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+kom. myoo. ni. kay. shun. ... communication.
+
+consideration-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+kon. si. de. ray. shun. ... consideration.
+
+determination-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+de. ter. mi. nay. shun. ... determination.
+
+intentionally-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+in. ten. shun. al. ly. ... intentionally.
+
+interpretation-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+in. ter. pre. tay. shun. ... interpretation.
+
+investigation-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+in. ves. ti. gay. shun. ... investigation.
+
+organization-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+or. ga. ni. zay. shun. ... organization.
+
+qualification-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+kwa. li. fi. kay. shun. ... qualification.
+
+recommendation-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+re. kom. men. day. shun. ... recommendation.
+
+simplification-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+sim. pli. fi. kay. shun. ... simplification.
+
+unconditionally-syllables.mp3  [זברה באנגלית (ZEBRA T_EN)]
+un. kon. di. shun. al. ly. ... unconditionally.
