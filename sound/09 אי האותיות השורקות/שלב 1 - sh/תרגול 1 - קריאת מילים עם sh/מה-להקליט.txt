@@ -1,0 +1,43 @@
+תרגול 1 - קריאת מילים עם sh (40 מילים)
+קול: ZEBRA T_EN (מבטא אנגלי). מילים עם אותיות אדומות במסמך: קובץ <מילה>-syllables – הברות ואז המילה, באותה הקלטה.
+
+ash.mp3 → ash
+cash.mp3 → cash
+dish.mp3 → dish
+fish.mp3 → fish
+rush.mp3 → rush
+wish.mp3 → wish
+shed.mp3 → shed
+shop.mp3 → shop
+wash.mp3 → wash
+fresh.mp3 → fresh
+shark.mp3 → shark
+sharp.mp3 → sharp
+crash.mp3 → crash
+shield.mp3 → shield
+slush.mp3 → slush
+smash.mp3 → smash
+splash.mp3 → splash
+brush.mp3 → brush
+trash.mp3 → trash
+shirt.mp3 → shirt
+shell.mp3 → shell
+ship.mp3 → ship
+shelf.mp3 → shelf
+show.mp3 → show
+shock.mp3 → shock
+shout.mp3 → shout
+short.mp3 → short
+shabby.mp3 → shabby
+shadow.mp3 → shadow
+sushi.mp3 → sushi
+polish.mp3 → polish
+punish.mp3 → punish
+worship.mp3 → worship
+shallow.mp3 → shallow
+shampoo.mp3 → shampoo
+dishwasher.mp3 → dishwasher
+astonish.mp3 → astonish
+publishing.mp3 → publishing
+establish-syllables.mp3 → establish (הברות ואז המילה)
+accomplishing-syllables.mp3 → accomplishing (הברות ואז המילה)
