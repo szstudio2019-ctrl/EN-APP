@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>השמעות הזברה</title>
+<style>
+  :root {
+    /* the site colours (styles.css): navy #1d2b7a, pink #e33563; only the recording cards are light */
+    --bg: #1d2b7a; --panel: #24338a; --side: #172268; --ink: #ffffff; --muted: #b9c2ec;
+    --line: #34449a; --accent: #e33563; --accent-soft: #2f3d92; --hover: #2a3890; --dim: #8b96d4;
+    --card: #ffffff; --card-ink: #1d2b7a; --card-line: #e6e4f2; --card-playing: #ffe6ee;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  aside { position: fixed; top: 0; right: 0; bottom: 0; width: 280px; background: var(--side); border-left: 1px solid var(--line); display: flex; flex-direction: column; z-index: 2; }
+  .brand { padding: 16px 18px 10px; }
+  .brand h1 { margin: 0; font-size: 19px; }
+  .brand small { color: var(--muted); }
+  .search { margin: 0 14px 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; }
+  nav { overflow: auto; padding: 0 8px 20px; flex: 1; }
+  nav a { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; }
+  nav a:hover { background: var(--hover); }
+  nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  nav a span { color: var(--muted); font-size: 12px; }
+  nav a.side-folder { color: var(--dim); font-style: italic; }
+  main { margin-right: 280px; padding: 10px 40px 120px; }
+  /* content area light (the admin page colour), menu stays dark */
+  html, body { background: #f4f3fa; }
+  main { --bg: #f4f3fa; --ink: #1d2b7a; --muted: #77739c; --line: #e6e4f2; --dim: #9a96bd; color: var(--ink); }
+  main .file { border-color: #e6e4f2; box-shadow: 0 1px 3px rgba(29,43,122,.06); }
+  main .area.syl { background: rgba(227,53,99,.05); }
+  section.island { padding-top: 80px; }
+  section.island:first-child { padding-top: 14px; }
+  section.island > h2 { position: sticky; top: 0; z-index: 1; margin: 0 -40px 10px; padding: 14px 40px; background: var(--bg); border-bottom: 2px solid var(--accent); font-size: 30px; color: var(--accent); }
+  /* every area is a padded panel; a gap between areas, a bigger gap where a new stage starts */
+  .area { margin: 18px 0; padding: 16px 20px 20px; background: #fff; border: 1px solid #e6e4f2; border-radius: 18px; box-shadow: 0 2px 8px rgba(29,43,122,.05); }
+  .area.stage-start { margin-top: 48px; }
+  main .file { background: #f8f7fd; }
+  .area-head { padding-bottom: 10px; margin-bottom: 12px !important; border-bottom: 1px solid #efedf8; }
+  .area-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .area-head h3 { margin: 0; font-size: 16px; color: var(--ink); font-weight: 600; }
+  .area-head .n { color: var(--muted); font-size: 12px; }
+  .area.side-folder .area-head h3 { color: var(--dim); font-style: italic; }
+  .area.syl { padding: 16px 20px 20px; border: 1px dashed var(--accent); border-radius: 18px; background: #fff7fa; }
+  .area.syl .area-head h3 { color: var(--accent); }
+  .area-head button { margin-right: auto; font: inherit; font-size: 13px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+  .area-head button:hover { border-color: var(--accent); color: var(--accent); }
+  .area-head button.seq { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 5px 14px; }
+  .area-head button.seq:hover { filter: brightness(1.1); color: #fff; }
+  .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .file { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--card); color: var(--card-ink); border: 1px solid var(--card-line); border-radius: 12px; padding: 7px 10px 7px 7px; cursor: pointer; }
+  .file:hover { border-color: var(--accent); }
+  .file.playing { border-color: var(--accent); background: var(--card-playing); }
+  .file .pb { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; font-size: 12px; }
+  .file .fn { direction: ltr; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; font-weight: 600; }
+  .hidden { display: none !important; }
+  .empty { color: var(--muted); padding: 30px 0; }
+  .player { position: fixed; bottom: 0; left: 0; right: 280px; background: var(--panel); border-top: 1px solid var(--line); padding: 10px 24px; display: flex; gap: 14px; align-items: center; z-index: 3; }
+  .player .now { min-width: 0; flex: 0 1 340px; }
+  .player .now b { display: block; direction: ltr; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player .now span { font-size: 12px; color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player audio { flex: 1; min-width: 0; }
+  .player button { font: inherit; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+  /* the moving zebra, on its own white card next to the player – moves only while a recording plays */
+  .player { display: none !important; } /* playback runs from the buttons; the bottom bar is hidden */
+  .zebra { position: fixed; left: 24px; bottom: 24px; width: 170px; height: 210px; background: #fff; border-radius: 18px; border: 3px solid var(--accent); overflow: hidden; z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .zebra video { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  main { padding-left: 28px; }
+  /* "הזברות" – every zebra video, on white cards */
+  .zgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
+  .zcard { background: #fff; color: var(--card-ink); border-radius: 14px; border: 1px solid var(--card-line); padding: 8px; text-align: center; }
+  .zcard video { width: 100%; height: 200px; object-fit: contain; mix-blend-mode: multiply; display: block; }
+  .zcard b { display: block; font-size: 14px; margin-top: 4px; }
+  .zcard .zrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; text-align: right; }
+  .zcard .zplay { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 13px; cursor: pointer; flex: none; }
+  .zcard.playing { border-color: var(--accent); background: var(--card-playing); }
+  .zcard small { display: block; direction: ltr; color: #6b7a99; font-size: 11px; }
+  .tabs { display: flex; gap: 6px; margin: 0 14px 10px; }
+  .tabs button { flex: 1; font: inherit; font-weight: 600; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  body.zeb main section.island:not(#zebras), body.zeb .player, body.zeb .zebra, body.zeb .search, body.zeb nav { display: none !important; }
+  body:not(.zeb) #zebras { display: none !important; }
+  /* the island's zebra, on its own at the top of each island */
+  .izeb { display: flex; align-items: center; gap: 14px; background: #fff; color: var(--card-ink); border-radius: 16px; padding: 10px 16px 10px 10px; margin: 12px 0 6px; width: fit-content; max-width: 100%; border: 1px solid var(--card-line); }
+  .izeb video { width: 120px; height: 150px; object-fit: contain; mix-blend-mode: multiply; display: block; cursor: pointer; }
+  .izeb .zt b { display: block; font-size: 15px; }
+  .izeb .zt small { color: #6b7a99; display: block; direction: ltr; text-align: right; font-size: 11px; }
+  .izeb .zplay { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 14px; cursor: pointer; flex: none; }
+  .izeb.playing { border-color: var(--accent); background: var(--card-playing); }
+  /* "זברה" recordings: the zebra's picture inside the card */
+  /* the zebra on her own row, above the recordings of the area */
+  .zrow { display: flex; flex-direction: column; gap: 10px; }
+  /* zebra card + its Hebrew text (+ correction uploads) side by side */
+  .zwrap { display: flex; align-items: flex-start; gap: 14px; }
+  .zwrap .ztext { flex: 1; min-width: 0; white-space: pre-line; font-size: 14px; line-height: 1.6; color: #3a3f63; background: #fffafc; border: 1px solid #f6d6e1; border-radius: 12px; padding: 10px 14px; max-height: 220px; overflow: auto; }
+  @media (max-width: 700px) { .zwrap { flex-direction: column; } }
+  /* words read left to right, numbered as in the doc */
+  .files { direction: ltr; }
+  .files > .file { direction: rtl; }
+  /* upload a new recording from the computer */
+  .file .ub { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--card-line); background: #f3f6fd; display: grid; place-items: center; cursor: pointer; color: #5a5f8a; }
+  .file .ub:hover { background: #e7ecfb; }
+  .file .ub svg { width: 15px; height: 15px; }
+  .file.uploading .ub { opacity: .4; pointer-events: none; }
+  .file.replaced { box-shadow: inset 0 0 0 2px #7cc98f; }
+  .zfix { display: flex; flex-direction: column; gap: 6px; flex: none; }
+  .zfix .zup { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #f6c6d5; background: #fff; color: #c2185b; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+  .zfix .zup svg { width: 15px; height: 15px; }
+  .zfix .zf { display: flex; align-items: center; gap: 8px; border: 1px solid #f6c6d5; background: #fff7fa; border-radius: 12px; padding: 5px 8px; cursor: pointer; font-weight: 700; color: #c2185b; }
+  .zfix .zf small { color: #8a8fb0; font-weight: 400; }
+  /* six-dot handle: the card can be dragged */
+  .file .grip { flex: none; display: grid; place-items: center; color: #b3b7d3; cursor: grab; margin-inline-end: -4px; }
+  .file .grip svg { width: 10px; height: 16px; }
+  .file:hover .grip { color: #6d72a0; }
+  .syl-part { margin-top: 16px; padding-top: 14px; border-top: 1px solid #e6e4f2; }
+  .syl-title { font-weight: 700; color: #3a3f63; margin-bottom: 10px; font-size: 14px; }
+  .file .num { flex: none; min-width: 22px; height: 22px; border-radius: 11px; background: #eef0fb; color: #5a5f8a; font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; direction: ltr; }
+  .zrow:not(:empty) { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed #e6e4f2; }
+  .file.zrec { width: 340px; max-width: 100%; padding: 6px 12px 6px 7px; background: #fff7fa !important; border-color: #f6c6d5 !important; }
+  .file.zrec video { width: 84px; height: 104px; object-fit: contain; mix-blend-mode: multiply; flex: none; }
+  /* approved areas turn green */
+  .ok-box { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; background: #fff; margin-right: auto; }
+  .ok-box input { width: 16px; height: 16px; accent-color: #1e8e3e; cursor: pointer; margin: 0; }
+  .area-head .ok-box + button.seq { margin-right: 0; }
+  .area.approved { background: #e8f7ec !important; border-color: #7cc98f !important; }
+  .area.approved .ok-box { color: #1e8e3e; border-color: #7cc98f; background: #d4f0dc; }
+  .area.approved .area-head { border-bottom-color: #bfe5c9; }
+  .area.approved .file { background: #f3fbf5; border-color: #c9ead2 !important; }
+  /* needs fixing: light blue (wins over approved) */
+  .fix-box { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; background: #fff; margin-right: auto; }
+  .fix-box input { width: 16px; height: 16px; accent-color: #0aa5c9; cursor: pointer; margin: 0; }
+  .area-head .fix-box + .ok-box { margin-right: 0; }
+  .area.needs-fix { background: #e3f8fd !important; border-color: #5fd0ea !important; }
+  .area.needs-fix .fix-box { color: #0786a3; border-color: #5fd0ea; background: #c9f1fa; }
+  .area.needs-fix .area-head { border-bottom-color: #b5ebf7; }
+  .area.needs-fix .file { background: #f2fcfe; border-color: #c4eef8 !important; }
+  .legend { display: flex; gap: 14px; align-items: center; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .legend { flex-wrap: nowrap; white-space: nowrap; gap: 10px; font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .search, .search::placeholder { color: #fff !important; }
+  .files .file[draggable="true"] { cursor: grab; }
+  .files .file.dragging { opacity: .45; outline: 2px dashed var(--accent); }
+  .rev-pill { background: var(--accent, #e33563); color: #fff; border-radius: 10px; padding: 0 12px 2px; display: inline-block; }
+  /* review islands: one region per earlier review (חזרה 1..N) */
+  .rev-group { background: #fbeef3; border: 1px solid #f3c9d8; border-radius: 22px; padding: 18px 18px 4px; margin: 26px 0 34px; }
+  .rev-group.current { background: #f7f1fb; border-color: #dccdf0; }
+  .rev-group .rev-title { font-size: 20px; font-weight: 700; margin: 0 4px 14px; }
+  .rev-group .area.stage-start:first-of-type { margin-top: 0; }
+  .search::placeholder { opacity: .75; }
+  .legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  /* the legend floats at the top left of the page */
+  .legend { position: fixed; top: 12px; left: 12px; z-index: 50; margin: 0; padding: 8px 14px; background: #fff; color: #3a3f63; border: 1px solid #e6e4f2; border-radius: 999px; box-shadow: 0 4px 14px rgba(29,43,122,.12); }
+  @media (max-width: 700px) { .legend { position: static; background: none; border: 0; box-shadow: none; padding: 0; color: var(--muted); } }
+  /* comments */
+  .file .cb { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--card-line); background: #f3f6fd; display: grid; place-items: center; font-size: 14px; cursor: pointer; position: relative; }
+  .file .cb:hover { border-color: var(--accent); }
+  .file .cb b { position: absolute; top: -6px; left: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+  .file.has-com { box-shadow: inset 0 0 0 2px #ffd36b; }
+  .file .cb b.fixed { background: #1e8e3e; }
+  .file.com-fixed { box-shadow: inset 0 0 0 2px #7cc98f; }
+  .cm .it { position: relative; }
+  .cm .it.fixed { background: #eaf7ee !important; border-color: #a8dcb7 !important; }
+  .cm .fx-tag { color: #1e8e3e; font-weight: 600; margin-inline-start: 8px; }
+  button.fx { font: inherit; font-size: 12px; border: 1px solid #7cc98f; background: #fff; color: #1e8e3e; border-radius: 8px; padding: 2px 10px; cursor: pointer; margin-top: 6px; }
+  .it.fixed button.fx, .call.fixed button.fx { border-color: var(--line); color: var(--muted); }
+  .call.fixed { background: #eaf7ee; }
+  button.cl { font: inherit; font-size: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 8px; padding: 2px 10px; cursor: pointer; margin: 6px 6px 0 0; }
+  .cm .it.closed, .call.closed { opacity: .55; }
+  .cm .cl-tag { color: var(--muted); margin-inline-start: 8px; }
+  .cm-back { position: fixed; inset: 0; background: rgba(5,12,30,.6); z-index: 10; display: grid; place-items: center; padding: 16px; }
+  .cm { width: min(460px, 100%); max-height: 85vh; overflow: auto; background: #fff; color: var(--card-ink); border-radius: 16px; padding: 18px; }
+  .cm h4 { margin: 0 0 2px; direction: ltr; text-align: right; }
+  .cm .p { color: #6b7a99; font-size: 12px; margin-bottom: 10px; }
+  .cm .it { border: 1px solid var(--card-line); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .cm .it small { color: #6b7a99; display: flex; justify-content: space-between; gap: 8px; }
+  .cm .it small button { border: 0; background: none; color: #c0392b; cursor: pointer; font: inherit; }
+  .cm .it div { white-space: pre-wrap; margin-top: 3px; }
+  .cm textarea, .cm input { width: 100%; font: inherit; border: 1px solid var(--card-line); border-radius: 10px; padding: 8px 10px; margin-top: 6px; }
+  .cm textarea { min-height: 80px; resize: vertical; }
+  .cm .row { display: flex; gap: 8px; margin-top: 10px; }
+  .cm .row button { flex: 1; font: inherit; font-weight: 600; border-radius: 10px; padding: 9px; cursor: pointer; border: 1px solid var(--card-line); background: #fff; }
+  .cm .row button.send { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cm .err { color: #c0392b; font-size: 13px; margin-top: 6px; }
+  .cm .ok { color: #1e8e3e; font-size: 13px; margin-top: 6px; font-weight: 600; }
+  .cm .list:not(:empty) { margin-bottom: 8px; }
+  .cm .it { background: #fff7fa; border-color: #f6c6d5; }
+  #comments { display: none; }
+  body.com main section.island { display: none !important; }
+  body.com #comments { display: block !important; }
+  body.com .zebra, body.com .search, body.com nav { display: none !important; }
+  .call { background: var(--card); color: var(--card-ink); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .call b { direction: ltr; display: block; text-align: right; cursor: pointer; }
+  .call small { color: #6b7a99; display: block; }
+  .call .tx { white-space: pre-wrap; margin-top: 3px; }
+  .call .op { margin-top: 6px; font: inherit; font-size: 13px; border: 1px solid var(--card-line); background: #fff; border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+  nav a.zebras-link { color: var(--accent); font-weight: 600; border-bottom: 1px solid var(--line); border-radius: 9px 9px 0 0; margin-bottom: 4px; }
+  @media (max-width: 760px) {
+    .zebra { left: 10px; bottom: 120px; width: 110px; height: 136px; }
+    main { padding-left: 16px; }
+    aside { position: static; width: auto; border-left: 0; border-bottom: 1px solid var(--line); max-height: 45vh; }
+    main { margin-right: 0; padding: 10px 16px 130px; }
+    section.island > h2 { margin: 0 -16px 6px; padding: 10px 16px; }
+    .player { right: 0; padding: 8px 16px; flex-wrap: wrap; }
+    .player .now { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><h1>🦓 השמעות הזברה</h1><small id="stats"></small><div class="legend">מקרא: <span><i style="background:#5fd0ea"></i>תכלת – לתיקון</span><span><i style="background:#7cc98f"></i>ירוק – מאושר</span><span>✋ גררי מילה לשינוי הסדר</span></div></div>
+  <div class="tabs"><button id="tabRec" class="on">🎧 הקלטות</button><button id="tabZeb">🦓 זברות</button><button id="tabCom">💬 הערות <span id="comCount"></span></button></div>
+  <input class="search" id="q" type="search" placeholder="חיפוש הקלטה (cat, sentence, A)…">
+  <nav id="menu"></nav>
+</aside>
+<main id="main"></main>
+<div class="player">
+  <div class="now"><b id="nowName">בחרי הקלטה</b><span id="nowPath"></span></div>
+  <audio id="audio" controls preload="none"></audio>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const BUILT = '__BUILT__';
+const BASE = 'sound/';
+const SIDE = /(שונות|תיקיה חדשה|לבירור)/;
+const $ = id => document.getElementById(id);
+// each island's zebra (same videos as the lesson pages); the review islands share the coach
+const ZEBRAS = { '01': 'zebra-detective-idle.webm', '02': 'zebra-doctor-loop2.webm', '03': 'zebra-smiles-i.webm', '05': 'zebra-single-idle2.webm', '07': 'zebra-blending-idle.mp4', '09': 'zebra-whistling-idle.webm', '10': 'zebra-magic-idle.webm', '12': 'zebra-sounds-idle.webm' };
+const zebraFor = rel => 'assets/' + (ZEBRAS[rel.slice(0, 2)] || (/חזרה/.test(rel.split('/')[0]) ? 'zebra-review-coach.webm' : 'zebra-review-idle.webm'));
+// stages that have a zebra of their own (shown as a card at the start of the stage)
+function zebraCard(z, label) {
+  const box = document.createElement('div');
+  box.className = 'izeb';
+  box.innerHTML = '<video muted loop playsinline preload="metadata"></video><div class="zt"><b></b><small></small></div><button class="zplay" aria-label="נגן">▶</button>';
+  const v = box.querySelector('video'), btn = box.querySelector('.zplay');
+  v.src = z + '#t=0.1';
+  box.querySelector('b').textContent = label;
+  box.querySelector('small').textContent = z.split('/').pop();
+  const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+  btn.onclick = toggle; v.onclick = toggle;
+  v.onplay = () => { btn.textContent = '■'; box.classList.add('playing'); };
+  v.onpause = () => { btn.textContent = '▶'; box.classList.remove('playing'); };
+  return box;
+}
+const STAGE_ZEBRAS = { '03 אי האותיות המחייכות/שלב 2': 'zebra-smiles-i-idle.mp4' };
+const audio = $('audio');
+let queue = [], qi = -1;
+const url = rel => BASE + rel.split('/').map(encodeURIComponent).join('/');
+const strip = n => n.replace(/\.[^.]+$/, '');
+
+$('stats').textContent = `${DATA.total} הקלטות · עודכן ${BUILT}`;
+
+// every folder that holds recordings becomes one "area" with its own heading
+function areas(node, trail, out) {
+  // recordings with syllables (<word>-syllables) go under the regular words of the same area, after a divider
+  const side = trail.some(t => SIDE.test(t));
+  const syl = node.files.filter(f => /-syllables/i.test(f.name));
+  const reg = node.files.filter(f => !syl.includes(f));
+  if (reg.length || syl.length) out.push({ title: trail.join(' › '), files: reg, sylFiles: syl, side });
+  node.dirs.forEach(d => areas(d, trail.concat(d.name), out));
+  return out;
+}
+
+// which island each zebra video belongs to
+const ZNAMES = { 'zebra-detective-idle': 'זיהוי האותיות (בלשית)', 'zebra-doctor-loop2': 'האותיות של הרופאה', 'zebra-smiles-i': 'האותיות המחייכות', 'zebra-smiles-i-idle': 'האותיות המחייכות – עומדת', 'zebra-single-idle2': 'האותיות הבודדות', 'zebra-blending-idle': 'צירופי האותיות', 'zebra-whistling-idle': 'האותיות השורקות', 'zebra-magic-idle': 'הקסמים', 'zebra-sounds-idle': 'האותיות המיוחדות', 'zebra-review-coach': 'אי החזרות – המאמנת', 'zebra-review-idle': 'אי החזרות – עומדת' };
+(function zebrasArea() {
+  const list = DATA.zebras || [];
+  if (!list.length) return;
+  const a = document.createElement('a');
+  a.href = '#zebras'; a.className = 'zebras-link';
+  a.innerHTML = '<b>🦓 הזברות</b><span></span>';
+  a.querySelector('span').textContent = list.length;
+  const sec = document.createElement('section');
+  sec.className = 'island'; sec.id = 'zebras';
+  sec.innerHTML = '<h2>🦓 הזברות</h2><div class="zgrid"></div>';
+  const grid = sec.querySelector('.zgrid');
+  list.forEach(n => {
+    const c = document.createElement('div');
+    c.className = 'zcard';
+    c.innerHTML = '<video muted loop playsinline preload="metadata"></video><div class="zrow"><div><b></b><small></small></div><button class="zplay" aria-label="נגן">▶</button></div>';
+    const v = c.querySelector('video'), btn = c.querySelector('.zplay');
+    v.src = 'assets/' + n + '#t=0.1';
+    const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+    btn.onclick = toggle; v.onclick = toggle;
+    v.onplay = () => { btn.textContent = '■'; c.classList.add('playing'); };
+    v.onpause = () => { btn.textContent = '▶'; c.classList.remove('playing'); };
+    c.querySelector('b').textContent = ZNAMES[n.replace(/.[^.]+$/, '')] || n;
+    c.querySelector('small').textContent = n;
+    grid.appendChild(c);
+  });
+  $('main').appendChild(sec);
+})();
+const islands = DATA.dirs.slice();
+if (DATA.files.length) islands.unshift({ name: 'קבצים כלליים', rel: '', files: DATA.files, dirs: [], total: DATA.files.length });
+
+const main = $('main'), menu = $('menu'), cards = [];
+// icons and upload storage (used while the cards are built)
+const UP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>';
+const GRIP_ICON = '<svg viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.6"/><circle cx="7.5" cy="2.5" r="1.6"/><circle cx="2.5" cy="8" r="1.6"/><circle cx="7.5" cy="8" r="1.6"/><circle cx="2.5" cy="13.5" r="1.6"/><circle cx="7.5" cy="13.5" r="1.6"/></svg>';
+const SUPA = 'https://efeviqtkbkxbrxxlsizp.supabase.co';
+const FILE_BY_REL = {};
+const pubUrl = path => SUPA + '/storage/v1/object/public/recording-uploads/' + path;
+// ---- word order per area: drag a card to move it; saved in Supabase area_orders (shared) ----
+const AREA_COPIES = {}; // area key -> [{ar, grid}] (review islands hold copies of earlier reviews)
+let dragEl = null;
+function enableDrag(grid, akey) {
+  grid.addEventListener('dragstart', e => { const c = e.target.closest('.file'); if (!c) return; dragEl = c; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.rel); });
+  grid.addEventListener('dragover', e => {
+    if (!dragEl || dragEl.parentElement !== grid) return;
+    e.preventDefault();
+    const over = e.target.closest('.file');
+    if (!over || over === dragEl) return;
+    const r = over.getBoundingClientRect();
+    const after = (e.clientY > r.bottom - r.height / 3) || (Math.abs(e.clientY - (r.top + r.height / 2)) < r.height / 3 && e.clientX > r.left + r.width / 2); // grid is left-to-right: right half = after
+    grid.insertBefore(dragEl, after ? over.nextSibling : over);
+    renumber(grid);
+  });
+  grid.addEventListener('dragend', () => {
+    if (!dragEl) return;
+    dragEl.classList.remove('dragging'); dragEl = null;
+    const items = [...grid.querySelectorAll('.file')].map(c => c.dataset.rel);
+    applyOrder(akey, items, grid);
+    saveOrder(akey, items);
+  });
+}
+function renumber(grid) { grid.querySelectorAll('.file').forEach((c, i) => { const n = c.querySelector('.num'); if (n) n.textContent = i + 1; }); }
+function applyOrder(akey, items, skipGrid) {
+  const pos = new Map(items.map((r, i) => [r, i]));
+  (AREA_COPIES[akey] || []).forEach(({ ar, grid }) => {
+    const inGrid = new Set([...grid.querySelectorAll('.file')].map(c => c.dataset.rel));
+    // zebra cards (not in the grid) stay first; words missing from the saved order go last
+    const p = f => pos.has(f.rel) ? pos.get(f.rel) : (inGrid.has(f.rel) ? 1e6 : -1);
+    ar.files.sort((a, b) => p(a) - p(b));
+    if (grid === skipGrid) { renumber(grid); return; }
+    const byRel = new Map([...grid.querySelectorAll('.file')].map(c => [c.dataset.rel, c]));
+    ar.files.forEach(f => { const c = byRel.get(f.rel); if (c) grid.appendChild(c); });
+    renumber(grid);
+  });
+}
+const SBO = 'https://efeviqtkbkxbrxxlsizp.supabase.co/rest/v1/area_orders';
+async function saveOrder(area, items) {
+  const r = await fetch(SBO, { method: 'POST', headers: { ...SBH, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ area, items, updated_at: new Date().toISOString() }) });
+  if (!r.ok) alert('שמירת הסדר נכשלה, נסי שוב.');
+}
+async function loadOrders() {
+  try {
+    const r = await fetch(SBO + '?select=area,items', { headers: SBH });
+    if (!r.ok) return;
+    (await r.json()).forEach(o => applyOrder(o.area, o.items, null));
+  } catch (e) {}
+}
+islands.forEach((isl, i) => {
+  const id = 'island-' + i;
+  const a = document.createElement('a');
+  a.href = '#' + id;
+  a.innerHTML = '<b></b><span></span>';
+  a.querySelector('b').textContent = isl.name;
+  a.querySelector('span').textContent = isl.total;
+  if (SIDE.test(isl.name)) a.classList.add('side-folder');
+  menu.appendChild(a);
+
+  const sec = document.createElement('section');
+  sec.className = 'island'; sec.id = id;
+  const h2 = document.createElement('h2');
+  h2.textContent = isl.name;
+  // "חזרה N" in a review island's title gets a pink pill
+  const rm = isl.name.match(/^(.*?)(חזרה \d+)(.*)$/);
+  if (rm) { h2.textContent = rm[1]; const pill = document.createElement('span'); pill.className = 'rev-pill'; pill.textContent = rm[2]; h2.append(pill, rm[3]); }
+  sec.appendChild(h2);
+  // a review island ("חזרה N") shows the content of reviews 1..N, each in its own region with a title;
+  // the copies share area keys, so "מאושר" / "לתיקון" marked in an earlier review shows here too
+  const revN = (isl.name.match(/חזרה (\d+)/) || [])[1];
+  if (revN) {
+    for (let k = 1; k <= +revN; k++) {
+      const src = islands.find(x => new RegExp('חזרה ' + k + '$').test(x.name.trim()));
+      if (!src) continue;
+      const group = document.createElement('div');
+      group.className = 'rev-group' + (k === +revN ? ' current' : '');
+      group.innerHTML = '<div class="rev-title"><span class="rev-pill"></span></div>';
+      group.querySelector('.rev-pill').textContent = 'חזרה ' + k;
+      addAreas(src, group, sec);
+      sec.appendChild(group);
+    }
+  } else addAreas(isl, sec, sec);
+  main.appendChild(sec);
+});
+
+function addAreas(isl, target, sec) {
+  const list = areas({ files: isl.files, dirs: isl.dirs }, [], []);
+  if (!list.length) target.insertAdjacentHTML('beforeend', '<div class="empty">אין הקלטות באי הזה עדיין.</div>');
+  let lastStage = null;
+  list.forEach(ar => {
+    const box = document.createElement('div');
+    const stg = (ar.title || '').split(' › ')[0];
+    box.className = 'area' + (ar.side ? ' side-folder' : '') + (stg !== lastStage ? ' stage-start' : '');
+    lastStage = stg;
+    box.innerHTML = '<div class="area-head"><h3></h3><span class="n"></span><label class="fix-box"><input type="checkbox"> לתיקון</label><label class="ok-box"><input type="checkbox"> מאושר</label><button class="seq">▶ השמע ברצף</button></div><div class="zrow"></div><div class="files"></div>' + (ar.sylFiles.length ? '<div class="syl-part"><div class="syl-title">🔤 מילים בהברות</div><div class="files syl-files"></div></div>' : '');
+    // title: island › stage › practice (sorting numbers at the start of folder names are dropped)
+    const full = [isl.name].concat(ar.title ? ar.title.split(' › ') : []).map(t => t.replace(/^\d+(\s*-)?\s+/, '')).join(' › ');
+    box.querySelector('h3').textContent = full;
+    const all = ar.files.concat(ar.sylFiles);
+    box.querySelector('.n').textContent = all.length + ' הקלטות';
+    const seqBtn = box.querySelector('button.seq');
+    seqBtn.onclick = () => { if (seqBtn.classList.contains('on')) stopAll(); else { queue = all; seqOwner = seqBtn; qi = 0; play(); } };
+    // the area's key: its folder; the syllables grid keeps its own word order under "<folder>#syl"
+    const akey = all[0].rel.split('/').slice(0, -1).join('/');
+    box.dataset.area = akey;
+    box.querySelector('.ok-box input').onchange = e => setApproved(akey, e.target.checked);
+    box.querySelector('.fix-box input').onchange = e => setFix(akey, e.target.checked);
+    const grid = box.querySelector('.files');
+    const parts = [{ list: ar, grid, key: akey }];
+    if (ar.sylFiles.length) parts.push({ list: { files: ar.sylFiles }, grid: box.querySelector('.syl-files'), key: akey + '#syl' });
+    parts.forEach(pt => {
+    const grid = pt.grid;
+    (AREA_COPIES[pt.key] = AREA_COPIES[pt.key] || []).push({ ar: pt.list, grid });
+    enableDrag(grid, pt.key);
+    pt.list.files.forEach((f, j) => {
+      const d = document.createElement('div');
+      d.className = 'file';
+      d.dataset.rel = f.rel;
+      d.title = f.name;
+      d.innerHTML = '<span class="grip" title="גררי כדי לשנות את הסדר">' + GRIP_ICON + '</span><span class="num"></span><div class="fn"></div><div class="ub" title="העלאת הקלטה מחדש מהמחשב">' + UP_ICON + '</div><div class="cb" title="הערה">💬</div><div class="pb">▶</div>';
+      // the zebra talking: every 'זברה' recording, and the lesson explanations (recordings directly in a 'שיעור' folder)
+      if (/(^|- )זברה$/.test(strip(f.name)) || /-intro$/.test(strip(f.name)) || /^(\d+ - )?שיעור/.test(f.rel.split('/').slice(-2)[0])) {
+        // the zebra talking: show her picture; she moves while the recording plays
+        const stage = f.rel.split('/').slice(0, 2).join('/');
+        const z = STAGE_ZEBRAS[stage] ? 'assets/' + STAGE_ZEBRAS[stage] : zebraFor(f.rel);
+        d.classList.add('zrec');
+        d.insertAdjacentHTML('afterbegin', '<video muted loop playsinline preload="metadata"></video>');
+        d.querySelector('video').src = z + '#t=0.1';
+      }
+      d.querySelector('.cb').onclick = e => { e.stopPropagation(); openComments(f.rel); };
+      d.querySelector('.fn').textContent = strip(f.name).replace(/-syllables$/i, ''); // the syllables part already has its own title
+      // a card plays only itself; while it plays its button is ■ and a click stops it
+      d.onclick = () => { if (d.classList.contains('playing') && !audio.paused) stopAll(); else { queue = [f]; seqOwner = null; qi = 0; play(); } };
+      if (!d.classList.contains('zrec')) d.draggable = true;
+      d.querySelector('.ub').onclick = e => { e.stopPropagation(); pickUpload(f.rel, d); };
+      if (d.classList.contains('zrec')) {
+        d.querySelector('.num').remove(); d.querySelector('.ub').remove(); d.querySelector('.grip').remove();
+        const w = document.createElement('div'); w.className = 'zwrap'; w.appendChild(d);
+        if (f.text) { const t = document.createElement('div'); t.className = 'ztext'; t.textContent = f.text; w.appendChild(t); }
+        // a corrected recording uploaded from the computer, titled 'תיקון'
+        const zf = document.createElement('div'); zf.className = 'zfix'; zf.dataset.rel = f.rel;
+        zf.innerHTML = '<button class="zup" type="button">' + UP_ICON + ' תיקון</button>';
+        zf.querySelector('.zup').onclick = () => pickUpload(f.rel, zf);
+        w.appendChild(zf);
+        box.querySelector('.zrow').appendChild(w);
+      } else grid.appendChild(d);
+      FILE_BY_REL[f.rel] = { f, el: d };
+      cards.push({ el: d, box, sec, key: f.rel.toLowerCase() });
+    });
+    renumber(grid);
+    });
+    target.appendChild(box);
+  });
+}
+
+// ---- uploads: a new recording from the computer (Supabase storage + recording_uploads) ----
+function pickUpload(rel, el) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*,.mp3,.wav,.m4a';
+  inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return;
+    const ext = (file.name.match(/.([a-z0-9]+)$/i) || [, 'mp3'])[1].toLowerCase();
+    const path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    el.classList.add('uploading');
+    try {
+      const up = await fetch(SUPA + '/storage/v1/object/recording-uploads/' + path, { method: 'POST', headers: { apikey: SBH.apikey, 'Content-Type': file.type || 'audio/mpeg' }, body: file });
+      if (!up.ok) throw new Error(await up.text());
+      const row = { rel, path, file_name: file.name };
+      const r = await fetch(SUPA + '/rest/v1/recording_uploads', { method: 'POST', headers: { ...SBH, Prefer: 'return=representation' }, body: JSON.stringify(row) });
+      if (!r.ok) throw new Error(await r.text());
+      showUpload((await r.json())[0] || { ...row, created_at: new Date().toISOString() });
+    } catch (e) { alert('ההעלאה נכשלה, נסי שוב.'); }
+    el.classList.remove('uploading');
+  };
+  inp.click();
+}
+function showUpload(u) {
+  const hit = FILE_BY_REL[u.rel]; if (!hit) return;
+  const when = new Date(u.created_at).toLocaleDateString('he-IL');
+  if (hit.el.classList.contains('zrec')) {
+    // zebra: each upload is its own 'תיקון' card next to the zebra
+    document.querySelectorAll('.zfix').forEach(zf => {
+      if (zf.dataset.rel !== u.rel) return;
+      const n = zf.querySelectorAll('.zf').length + 1;
+      const item = { name: 'תיקון ' + n, rel: u.rel, upload: pubUrl(u.path) };
+      const c = document.createElement('div'); c.className = 'zf'; c.title = u.file_name || '';
+      c.innerHTML = '<span>▶</span><span></span><small></small>';
+      c.children[1].textContent = 'תיקון ' + n; c.children[2].textContent = when;
+      c.onclick = () => { queue = [item]; seqOwner = null; qi = 0; play(); };
+      zf.appendChild(c);
+    });
+  } else {
+    // a word / sentence: the newest upload replaces it on the page
+    hit.f.upload = pubUrl(u.path);
+    document.querySelectorAll('.file').forEach(c => { if (c.dataset.rel === u.rel) { c.classList.add('replaced'); c.title = hit.f.name + ' – הוחלף בהקלטה שהועלתה ב-' + when; } });
+  }
+}
+async function loadUploads() {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/recording_uploads?select=rel,path,file_name,created_at&order=created_at.asc', { headers: SBH });
+    if (r.ok) (await r.json()).forEach(showUpload);
+  } catch (e) {}
+}
+function play() {
+  const f = queue[qi];
+  if (!f) return;
+  audio.src = f.upload || url(f.rel);
+  audio.play();
+  $('nowName').textContent = f.name;
+  $('nowPath').textContent = f.rel.split('/').slice(0, -1).join(' › ');
+  document.querySelectorAll('.file.playing').forEach(e => e.classList.remove('playing'));
+  const el = document.querySelector(`.file[data-rel="${CSS.escape(f.rel)}"]`);
+  if (el) el.classList.add('playing');
+  paintButtons();
+}
+// the play buttons show ■ while their recording (or their area's sequence) is playing
+let seqOwner = null;
+function paintButtons() {
+  const on = !audio.paused && !audio.ended;
+  document.querySelectorAll('.file .pb').forEach(b => { b.textContent = on && b.closest('.file').classList.contains('playing') ? '■' : '▶'; });
+  document.querySelectorAll('button.seq').forEach(b => { const me = on && b === seqOwner; b.classList.toggle('on', me); b.textContent = me ? '■ עצור' : '▶ השמע ברצף'; });
+}
+function stopAll() {
+  audio.pause(); audio.currentTime = 0; queue = []; qi = -1; seqOwner = null;
+  document.querySelectorAll('.file.playing').forEach(e => e.classList.remove('playing'));
+  paintButtons(); syncZebras();
+}
+audio.addEventListener('play', paintButtons);
+audio.addEventListener('pause', paintButtons);
+// a zebra card moves only while its own recording plays
+const syncZebras = () => document.querySelectorAll('.file.zrec video').forEach(v => {
+  const on = v.closest('.file').classList.contains('playing') && !audio.paused;
+  if (on && v.paused) v.play().catch(() => {}); else if (!on && !v.paused) v.pause();
+});
+audio.addEventListener('play', syncZebras);
+audio.addEventListener('pause', syncZebras);
+audio.addEventListener('ended', syncZebras);
+audio.addEventListener('ended', () => { if (qi < queue.length - 1) { qi++; play(); } else stopAll(); });
+
+// highlight the island in view
+const links = [...menu.querySelectorAll('a')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '0px 0px -70% 0px' });
+document.querySelectorAll('section.island').forEach(s => io.observe(s));
+
+// search filters the cards in place
+$('q').addEventListener('input', () => {
+  const q = $('q').value.trim().toLowerCase();
+  cards.forEach(c => c.el.classList.toggle('hidden', !!q && !c.key.includes(q)));
+  document.querySelectorAll('.area').forEach(b => b.classList.toggle('hidden', !!q && !b.querySelector('.file:not(.hidden)')));
+  document.querySelectorAll('section.island').forEach(s => s.classList.toggle('hidden', !!q && !s.querySelector('.file:not(.hidden)')));
+});
+// the two categories: recordings / zebras, each on its own
+function showCat(z, c) {
+  document.body.classList.toggle('zeb', !!z); document.body.classList.toggle('com', !!c);
+  $('tabRec').classList.toggle('on', !z && !c); $('tabZeb').classList.toggle('on', !!z); $('tabCom').classList.toggle('on', !!c);
+  if (c) renderAllComments();
+  if (z) { audio.pause(); document.querySelectorAll('.file.playing').forEach(e => e.classList.remove('playing')); }
+  else document.querySelectorAll('#zebras video').forEach(v => v.pause());
+  window.scrollTo(0, 0);
+}
+$('tabRec').onclick = () => showCat(false);
+$('tabZeb').onclick = () => showCat(true);
+$('tabCom').onclick = () => showCat(false, true);
+
+// ---- comments: Supabase table recording_comments (project en-app-comments); anyone with the page can add / delete ----
+const SB = 'https://efeviqtkbkxbrxxlsizp.supabase.co/rest/v1/recording_comments';
+const SBH = { apikey: 'sb_publishable_opy9UUYO62cHSdOTuzbGXw_qYbzVwdS', 'Content-Type': 'application/json' };
+let COMMENTS = [];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const when = t => new Date(t).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
+const baseName = rel => rel.split('/').pop().replace(/[.][^.]+$/, '');
+const folderOf = rel => rel.split('/').slice(0, -1).join(' › ');
+async function loadComments() {
+  try {
+    const r = await fetch(SB + '?select=*&order=created_at.asc', { headers: SBH });
+    if (!r.ok) throw new Error(r.status);
+    COMMENTS = await r.json();
+  } catch (e) { COMMENTS = []; }
+  markCards();
+  if (document.body.classList.contains('com')) renderAllComments();
+}
+function markCards() {
+  const by = {}, open = {};
+  // closed comments (✓ סגירה) no longer count – no number on the card
+  COMMENTS.filter(c => !c.closed_at).forEach(c => { by[c.rel] = (by[c.rel] || 0) + 1; if (!c.fixed_at) open[c.rel] = (open[c.rel] || 0) + 1; });
+  document.querySelectorAll('.file').forEach(el => {
+    const n = by[el.dataset.rel] || 0, cb = el.querySelector('.cb');
+    const allFixed = n > 0 && !open[el.dataset.rel]; // every comment marked "תוקן" → green number, the client checks it
+    el.classList.toggle('has-com', n > 0 && !allFixed);
+    el.classList.toggle('com-fixed', allFixed);
+    cb.innerHTML = '💬' + (n ? '<b' + (allFixed ? ' class="fixed"' : '') + '>' + n + '</b>' : '');
+  });
+  const live = COMMENTS.filter(c => !c.closed_at).length;
+  $('comCount').textContent = live ? '(' + live + ')' : '';
+}
+function openComments(rel) {
+  const back = document.createElement('div');
+  back.className = 'cm-back';
+  back.innerHTML = '<div class="cm"><h4></h4><div class="list"></div><textarea placeholder="כתבי כאן הערה…"></textarea><div class="ok"></div><div class="err"></div>' +
+    '<div class="row"><button class="send">שליחה</button><button class="close">סגירה</button></div></div>';
+  back.querySelector('h4').textContent = baseName(rel);
+  const draw = () => {
+    const list = COMMENTS.filter(c => c.rel === rel);
+    back.querySelector('.list').innerHTML = list.map(c =>
+      '<div class="it' + (c.fixed_at ? ' fixed' : '') + (c.closed_at ? ' closed' : '') + '"><small><span>' + when(c.created_at) + '</span>' +
+      (c.fixed_at ? '<span class="fx-tag">✓ תוקן ' + when(c.fixed_at) + '</span>' : '') +
+      (c.closed_at ? '<span class="cl-tag">נסגרה</span>' : '') + '</small><div>' + esc(c.body) + '</div>' +
+      '<button class="fx" data-id="' + c.id + '">' + (c.fixed_at ? 'בטלי "תוקן"' : '✓ תוקן') + '</button>' +
+      '<button class="cl" data-id="' + c.id + '">' + (c.closed_at ? 'פתחי מחדש' : '✔ סגירה (בלי מספר)') + '</button></div>').join('');
+    back.querySelectorAll('button.fx').forEach(b => b.onclick = async () => {
+      const c = COMMENTS.find(x => String(x.id) === b.dataset.id);
+      await setFixed(c, !c.fixed_at); draw();
+    });
+    back.querySelectorAll('button.cl').forEach(b => b.onclick = async () => {
+      const c = COMMENTS.find(x => String(x.id) === b.dataset.id);
+      await setClosed(c, !c.closed_at); draw();
+    });
+  };
+  draw();
+  const close = () => back.remove();
+  back.onclick = e => { if (e.target === back) close(); };
+  back.querySelector('.close').onclick = close;
+  back.querySelector('.send').onclick = async () => {
+    const ta = back.querySelector('textarea'), body = ta.value.trim();
+    back.querySelector('.ok').textContent = ''; back.querySelector('.err').textContent = '';
+    if (!body) return;
+    const r = await fetch(SB, { method: 'POST', headers: { ...SBH, Prefer: 'return=minimal' }, body: JSON.stringify({ rel, body }) });
+    if (!r.ok) { back.querySelector('.err').textContent = 'השליחה נכשלה, נסי שוב.'; return; }
+    ta.value = '';
+    await loadComments(); draw();
+    back.querySelector('.ok').textContent = '✓ ההערה נשמרה – היא מופיעה כאן וגם בכרטיסיית "💬 הערות".';
+  };
+  document.body.appendChild(back);
+  back.querySelector('textarea').focus();
+}
+async function setFixed(c, on) {
+  const r = await fetch(SB + '?id=eq.' + c.id, { method: 'PATCH', headers: { ...SBH, Prefer: 'return=minimal' }, body: JSON.stringify({ fixed_at: on ? new Date().toISOString() : null }) });
+  if (!r.ok) { alert('השמירה נכשלה, נסי שוב.'); return; }
+  await loadComments();
+}
+async function setClosed(c, on) {
+  const r = await fetch(SB + '?id=eq.' + c.id, { method: 'PATCH', headers: { ...SBH, Prefer: 'return=minimal' }, body: JSON.stringify({ closed_at: on ? new Date().toISOString() : null }) });
+  if (!r.ok) { alert('השמירה נכשלה, נסי שוב.'); return; }
+  await loadComments();
+}
+function renderAllComments() {
+  let sec = $('comments');
+  if (!sec) { sec = document.createElement('section'); sec.id = 'comments'; sec.className = 'island'; $('main').appendChild(sec); }
+  const list = COMMENTS.slice().reverse();
+  sec.innerHTML = '<h2>💬 הערות</h2>' + (list.length ? '' : '<div class="empty">אין עדיין הערות.</div>');
+  list.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'call';
+    d.innerHTML = '<b></b><small></small><div class="tx"></div><button class="fx"></button><button class="cl"></button><button class="op">מחיקה</button>';
+    if (c.fixed_at) d.classList.add('fixed');
+    if (c.closed_at) d.classList.add('closed');
+    d.querySelector('.cl').textContent = c.closed_at ? 'פתחי מחדש' : '✔ סגירה';
+    d.querySelector('.cl').onclick = () => setClosed(c, !c.closed_at);
+    d.querySelector('b').textContent = baseName(c.rel) + ' ▶';
+    d.querySelector('small').textContent = when(c.created_at) + ' · ' + folderOf(c.rel) + (c.fixed_at ? ' · ✓ תוקן ' + when(c.fixed_at) : '');
+    d.querySelector('.fx').textContent = c.fixed_at ? 'בטלי "תוקן"' : '✓ תוקן';
+    d.querySelector('.fx').onclick = () => setFixed(c, !c.fixed_at);
+    d.querySelector('.tx').textContent = c.body;
+    d.querySelector('b').onclick = () => { queue = [{ name: c.rel.split('/').pop(), rel: c.rel }]; qi = 0; play(); };
+    d.querySelector('.op').onclick = async () => { if (!confirm('למחוק את ההערה?')) return; await fetch(SB + '?id=eq.' + c.id, { method: 'DELETE', headers: SBH }); await loadComments(); };
+    sec.appendChild(d);
+  });
+}
+loadComments();
+// ---- approvals ----
+const SBA = 'https://efeviqtkbkxbrxxlsizp.supabase.co/rest/v1/area_approvals';
+let APPROVED = new Set();
+function paintApprovals() {
+  document.querySelectorAll('.area[data-area]').forEach(b => {
+    const on = APPROVED.has(b.dataset.area);
+    b.classList.toggle('approved', on);
+    b.querySelector('.ok-box input').checked = on;
+  });
+}
+async function loadApprovals() {
+  try {
+    const r = await fetch(SBA + '?select=area', { headers: SBH });
+    if (!r.ok) throw new Error(r.status);
+    APPROVED = new Set((await r.json()).map(x => x.area));
+  } catch (e) {}
+  paintApprovals();
+}
+async function setApproved(area, on) {
+  if (on) APPROVED.add(area); else APPROVED.delete(area);
+  paintApprovals();
+  const r = on
+    ? await fetch(SBA, { method: 'POST', headers: { ...SBH, Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ area }) })
+    : await fetch(SBA + '?area=eq.' + encodeURIComponent(area), { method: 'DELETE', headers: SBH });
+  if (!r.ok) { alert('השמירה נכשלה, נסי שוב.'); await loadApprovals(); }
+}
+loadApprovals();
+// ---- needs fixing (light blue) ----
+const SBF = 'https://efeviqtkbkxbrxxlsizp.supabase.co/rest/v1/area_fixes';
+let FIXES = new Set();
+function paintFixes() {
+  document.querySelectorAll('.area[data-area]').forEach(b => {
+    const on = FIXES.has(b.dataset.area);
+    b.classList.toggle('needs-fix', on);
+    b.querySelector('.fix-box input').checked = on;
+  });
+}
+async function loadFixes() {
+  try {
+    const r = await fetch(SBF + '?select=area', { headers: SBH });
+    if (!r.ok) throw new Error(r.status);
+    FIXES = new Set((await r.json()).map(x => x.area));
+  } catch (e) {}
+  paintFixes();
+}
+async function setFix(area, on) {
+  if (on) FIXES.add(area); else FIXES.delete(area);
+  paintFixes();
+  const r = on
+    ? await fetch(SBF, { method: 'POST', headers: { ...SBH, Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ area }) })
+    : await fetch(SBF + '?area=eq.' + encodeURIComponent(area), { method: 'DELETE', headers: SBH });
+  if (!r.ok) { alert('השמירה נכשלה, נסי שוב.'); await loadFixes(); }
+}
+loadFixes();
+loadOrders();
+loadUploads();
+if (location.hash === '#zebras') showCat(true);
+</script>
+</body>
+</html>
