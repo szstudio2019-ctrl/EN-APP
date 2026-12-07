@@ -109,6 +109,8 @@
   .zfix .zup { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #f6c6d5; background: #fff; color: #c2185b; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
   .zfix .zup svg { width: 15px; height: 15px; }
   .zfix .zf { display: flex; align-items: center; gap: 8px; border: 1px solid #f6c6d5; background: #fff7fa; border-radius: 12px; padding: 5px 8px; cursor: pointer; font-weight: 700; color: #c2185b; }
+  .file.zrec { position: relative; }
+  .file.zrec .ztag { position: absolute; top: -9px; right: 12px; background: #fff; border: 1px solid #f6c6d5; color: #c2185b; border-radius: 999px; padding: 0 8px; font-size: 11px; font-weight: 700; line-height: 17px; }
   .zfix .zf small { color: #8a8fb0; font-weight: 400; }
   /* six-dot handle: the card can be dragged */
   .file .grip { flex: none; display: grid; place-items: center; color: #b3b7d3; cursor: grab; margin-inline-end: -4px; }
@@ -455,9 +457,10 @@ function addAreas(isl, target, sec) {
         d.querySelector('.num').remove(); d.querySelector('.ub').remove(); d.querySelector('.grip').remove();
         const w = document.createElement('div'); w.className = 'zwrap'; w.appendChild(d);
         if (f.text) { const t = document.createElement('div'); t.className = 'ztext'; t.textContent = f.text; w.appendChild(t); }
-        // a corrected recording uploaded from the computer, titled 'תיקון'
+        // Sarit's original recording, then the corrected voice (one, the newest upload) and a re-upload button that overwrites it
+        d.insertAdjacentHTML('afterbegin', '<span class="ztag">ההקלטה המקורית</span>');
         const zf = document.createElement('div'); zf.className = 'zfix'; zf.dataset.rel = f.rel;
-        zf.innerHTML = '<button class="zup" type="button">' + UP_ICON + ' תיקון</button>';
+        zf.innerHTML = '<button class="zup" type="button">' + UP_ICON + ' <span>העלאת קול מתוקן</span></button>';
         zf.querySelector('.zup').onclick = () => pickUpload(f.rel, zf);
         w.appendChild(zf);
         box.querySelector('.zrow').appendChild(w);
@@ -483,6 +486,8 @@ function pickUpload(rel, el) {
       const up = await fetch(SUPA + '/storage/v1/object/recording-uploads/' + path, { method: 'POST', headers: { apikey: SBH.apikey, 'Content-Type': file.type || 'audio/mpeg' }, body: file });
       if (!up.ok) throw new Error(await up.text());
       const row = { rel, path, file_name: file.name };
+      // a zebra has one corrected voice: a new upload overwrites the earlier ones
+      if (FILE_BY_REL[rel] && FILE_BY_REL[rel].el.classList.contains('zrec')) await fetch(SUPA + '/rest/v1/recording_uploads?rel=eq.' + encodeURIComponent(rel), { method: 'DELETE', headers: SBH });
       const r = await fetch(SUPA + '/rest/v1/recording_uploads', { method: 'POST', headers: { ...SBH, Prefer: 'return=representation' }, body: JSON.stringify(row) });
       if (!r.ok) throw new Error(await r.text());
       showUpload((await r.json())[0] || { ...row, created_at: new Date().toISOString() });
@@ -495,16 +500,18 @@ function showUpload(u) {
   const hit = FILE_BY_REL[u.rel]; if (!hit) return;
   const when = new Date(u.created_at).toLocaleDateString('he-IL');
   if (hit.el.classList.contains('zrec')) {
-    // zebra: each upload is its own 'תיקון' card next to the zebra
+    // zebra: one 'קול מתוקן' card (the newest upload replaces the card)
     document.querySelectorAll('.zfix').forEach(zf => {
       if (zf.dataset.rel !== u.rel) return;
-      const n = zf.querySelectorAll('.zf').length + 1;
-      const item = { name: 'תיקון ' + n, rel: u.rel, upload: pubUrl(u.path) };
+      zf.querySelectorAll('.zf').forEach(x => x.remove());
+      const item = { name: 'קול מתוקן', rel: u.rel, upload: pubUrl(u.path) };
       const c = document.createElement('div'); c.className = 'zf'; c.title = u.file_name || '';
-      c.innerHTML = '<span>▶</span><span></span><small></small>';
-      c.children[1].textContent = 'תיקון ' + n; c.children[2].textContent = when;
+      c.innerHTML = '<span>▶</span><span>קול מתוקן</span><small></small>';
+      c.children[2].textContent = when;
       c.onclick = () => { queue = [item]; seqOwner = null; qi = 0; play(); };
-      zf.appendChild(c);
+      zf.insertBefore(c, zf.querySelector('.zup'));
+      zf.querySelector('.zup span').textContent = 'העלאה מחדש';
+      zf.querySelector('.zup').title = 'העלאה חדשה דורסת את הקול המתוקן';
     });
   } else {
     // a word / sentence: the newest upload replaces it on the page
