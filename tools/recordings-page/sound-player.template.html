@@ -111,6 +111,7 @@
   .zfix .zf { display: flex; align-items: center; gap: 8px; border: 1px solid #f6c6d5; background: #fff7fa; border-radius: 12px; padding: 5px 8px; cursor: pointer; font-weight: 700; color: #c2185b; }
   .file.zrec { position: relative; }
   .file.zrec .ztag { position: absolute; top: -9px; right: 12px; background: #fff; border: 1px solid #f6c6d5; color: #c2185b; border-radius: 999px; padding: 0 8px; font-size: 11px; font-weight: 700; line-height: 17px; }
+  .zfix .zf.playing { border-color: var(--accent); background: var(--card-playing); }
   .zfix .zf small { color: #8a8fb0; font-weight: 400; }
   /* six-dot handle: the card can be dragged */
   .file .grip { flex: none; display: grid; place-items: center; color: #b3b7d3; cursor: grab; margin-inline-end: -4px; }
@@ -505,10 +506,11 @@ function showUpload(u) {
       if (zf.dataset.rel !== u.rel) return;
       zf.querySelectorAll('.zf').forEach(x => x.remove());
       const item = { name: 'קול מתוקן', rel: u.rel, upload: pubUrl(u.path) };
+      // its own card toggles: ▶ plays, ■ stops
       const c = document.createElement('div'); c.className = 'zf'; c.title = u.file_name || '';
-      c.innerHTML = '<span>▶</span><span>קול מתוקן</span><small></small>';
+      c.innerHTML = '<span class="zpb">▶</span><span>קול מתוקן</span><small></small>'; item.el = c;
       c.children[2].textContent = when;
-      c.onclick = () => { queue = [item]; seqOwner = null; qi = 0; play(); };
+      c.onclick = () => { if (c.classList.contains('playing') && !audio.paused) stopAll(); else { queue = [item]; seqOwner = null; qi = 0; play(); } };
       zf.insertBefore(c, zf.querySelector('.zup'));
       zf.querySelector('.zup span').textContent = 'העלאה מחדש';
       zf.querySelector('.zup').title = 'העלאה חדשה דורסת את הקול המתוקן';
@@ -532,8 +534,8 @@ function play() {
   audio.play();
   $('nowName').textContent = f.name;
   $('nowPath').textContent = f.rel.split('/').slice(0, -1).join(' › ');
-  document.querySelectorAll('.file.playing').forEach(e => e.classList.remove('playing'));
-  const el = document.querySelector(`.file[data-rel="${CSS.escape(f.rel)}"]`);
+  document.querySelectorAll('.file.playing, .zf.playing').forEach(e => e.classList.remove('playing'));
+  const el = f.el || document.querySelector(`.file[data-rel="${CSS.escape(f.rel)}"]`);
   if (el) el.classList.add('playing');
   paintButtons();
 }
@@ -542,11 +544,12 @@ let seqOwner = null;
 function paintButtons() {
   const on = !audio.paused && !audio.ended;
   document.querySelectorAll('.file .pb').forEach(b => { b.textContent = on && b.closest('.file').classList.contains('playing') ? '■' : '▶'; });
+  document.querySelectorAll('.zf .zpb').forEach(b => { b.textContent = on && b.closest('.zf').classList.contains('playing') ? '■' : '▶'; });
   document.querySelectorAll('button.seq').forEach(b => { const me = on && b === seqOwner; b.classList.toggle('on', me); b.textContent = me ? '■ עצור' : '▶ השמע ברצף'; });
 }
 function stopAll() {
   audio.pause(); audio.currentTime = 0; queue = []; qi = -1; seqOwner = null;
-  document.querySelectorAll('.file.playing').forEach(e => e.classList.remove('playing'));
+  document.querySelectorAll('.file.playing, .zf.playing').forEach(e => e.classList.remove('playing'));
   paintButtons(); syncZebras();
 }
 audio.addEventListener('play', paintButtons);
@@ -580,7 +583,7 @@ function showCat(z, c) {
   document.body.classList.toggle('zeb', !!z); document.body.classList.toggle('com', !!c);
   $('tabRec').classList.toggle('on', !z && !c); $('tabZeb').classList.toggle('on', !!z); $('tabCom').classList.toggle('on', !!c);
   if (c) renderAllComments();
-  if (z) { audio.pause(); document.querySelectorAll('.file.playing').forEach(e => e.classList.remove('playing')); }
+  if (z) { audio.pause(); document.querySelectorAll('.file.playing, .zf.playing').forEach(e => e.classList.remove('playing')); }
   else document.querySelectorAll('#zebras video').forEach(v => v.pause());
   window.scrollTo(0, 0);
 }
