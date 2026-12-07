@@ -120,6 +120,20 @@
   .zrow:not(:empty) { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed #e6e4f2; }
   .file.zrec { width: 340px; max-width: 100%; padding: 6px 12px 6px 7px; background: #fff7fa !important; border-color: #f6c6d5 !important; }
   .file.zrec video { width: 84px; height: 104px; object-fit: contain; mix-blend-mode: multiply; flex: none; }
+  /* who is working on the area: Einat purple, Sarit yellow (fix/approved win) */
+  .who-box { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; background: #fff; }
+  .who-box input { width: 16px; height: 16px; cursor: pointer; margin: 0; }
+  .who-box.einat { margin-right: auto; }
+  .who-box.einat input { accent-color: #8b5cf6; }
+  .who-box.sarit input { accent-color: #d4a800; }
+  .area-head .who-box ~ .fix-box { margin-right: 0; }
+  .area.w-einat { background: #f3ecff !important; border-color: #c9b3f5 !important; }
+  .area.w-einat .who-box.einat { color: #6d3fd1; border-color: #c9b3f5; background: #e7dbff; }
+  .area.w-einat .file { background: #faf6ff; border-color: #e2d5fb !important; }
+  .area.w-sarit { background: #fff8d6 !important; border-color: #f0d77a !important; }
+  .area.w-sarit .who-box.sarit { color: #9a7a00; border-color: #f0d77a; background: #fff0a8; }
+  .area.w-sarit .file { background: #fffcea; border-color: #f6e6a6 !important; }
+  .area.w-einat.w-sarit { background: linear-gradient(135deg, #f3ecff 50%, #fff8d6 50%) !important; }
   /* approved areas turn green */
   .ok-box { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; background: #fff; margin-right: auto; }
   .ok-box input { width: 16px; height: 16px; accent-color: #1e8e3e; cursor: pointer; margin: 0; }
@@ -209,7 +223,7 @@
 </head>
 <body>
 <aside>
-  <div class="brand"><h1>🦓 השמעות הזברה</h1><small id="stats"></small><div class="legend">מקרא: <span><i style="background:#5fd0ea"></i>תכלת – לתיקון</span><span><i style="background:#7cc98f"></i>ירוק – מאושר</span><span>✋ גררי מילה לשינוי הסדר</span></div></div>
+  <div class="brand"><h1>🦓 השמעות הזברה</h1><small id="stats"></small><div class="legend">מקרא: <span><i style="background:#5fd0ea"></i>תכלת – לתיקון</span><span><i style="background:#7cc98f"></i>ירוק – מאושר</span><span><i style="background:#c9b3f5"></i>סגול – עינת עובדת</span><span><i style="background:#f0d77a"></i>צהוב – שרית עובדת</span><span>✋ גררי מילה לשינוי הסדר</span></div></div>
   <div class="tabs"><button id="tabRec" class="on">🎧 הקלטות</button><button id="tabZeb">🦓 זברות</button><button id="tabCom">💬 הערות <span id="comCount"></span></button></div>
   <input class="search" id="q" type="search" placeholder="חיפוש הקלטה (cat, sentence, A)…">
   <nav id="menu"></nav>
@@ -395,7 +409,7 @@ function addAreas(isl, target, sec) {
     const stg = (ar.title || '').split(' › ')[0];
     box.className = 'area' + (ar.side ? ' side-folder' : '') + (stg !== lastStage ? ' stage-start' : '');
     lastStage = stg;
-    box.innerHTML = '<div class="area-head"><h3></h3><span class="n"></span><label class="fix-box"><input type="checkbox"> לתיקון</label><label class="ok-box"><input type="checkbox"> מאושר</label><button class="seq">▶ השמע ברצף</button></div><div class="zrow"></div><div class="files"></div>' + (ar.sylFiles.length ? '<div class="syl-part"><div class="syl-title">🔤 מילים בהברות</div><div class="files syl-files"></div></div>' : '');
+    box.innerHTML = '<div class="area-head"><h3></h3><span class="n"></span><label class="who-box einat"><input type="checkbox"> עינת</label><label class="who-box sarit"><input type="checkbox"> שרית</label><label class="fix-box"><input type="checkbox"> לתיקון</label><label class="ok-box"><input type="checkbox"> מאושר</label><button class="seq">▶ השמע ברצף</button></div><div class="zrow"></div><div class="files"></div>' + (ar.sylFiles.length ? '<div class="syl-part"><div class="syl-title">🔤 מילים בהברות</div><div class="files syl-files"></div></div>' : '');
     // title: island › stage › practice (sorting numbers at the start of folder names are dropped)
     const full = [isl.name].concat(ar.title ? ar.title.split(' › ') : []).map(t => t.replace(/^\d+(\s*-)?\s+/, '')).join(' › ');
     box.querySelector('h3').textContent = full;
@@ -408,6 +422,7 @@ function addAreas(isl, target, sec) {
     box.dataset.area = akey;
     box.querySelector('.ok-box input').onchange = e => setApproved(akey, e.target.checked);
     box.querySelector('.fix-box input').onchange = e => setFix(akey, e.target.checked);
+    box.querySelectorAll('.who-box input').forEach(i => i.onchange = e => setWorker(akey, i.parentNode.classList.contains('einat') ? 'einat' : 'sarit', e.target.checked));
     const grid = box.querySelector('.files');
     const parts = [{ list: ar, grid, key: akey }];
     if (ar.sylFiles.length) parts.push({ list: { files: ar.sylFiles }, grid: box.querySelector('.syl-files'), key: akey + '#syl' });
@@ -725,6 +740,36 @@ async function setFix(area, on) {
   if (!r.ok) { alert('השמירה נכשלה, נסי שוב.'); await loadFixes(); }
 }
 loadFixes();
+// ---- who is working on the area (Einat / Sarit) ----
+const SBW = 'https://efeviqtkbkxbrxxlsizp.supabase.co/rest/v1/area_workers';
+let WORKERS = new Set();
+function paintWorkers() {
+  document.querySelectorAll('.area[data-area]').forEach(b => {
+    ['einat', 'sarit'].forEach(w => {
+      const on = WORKERS.has(b.dataset.area + '|' + w);
+      b.classList.toggle('w-' + w, on);
+      const i = b.querySelector('.who-box.' + w + ' input'); if (i) i.checked = on;
+    });
+  });
+}
+async function loadWorkers() {
+  try {
+    const r = await fetch(SBW + '?select=area,who', { headers: SBH });
+    if (!r.ok) throw new Error(r.status);
+    WORKERS = new Set((await r.json()).map(x => x.area + '|' + x.who));
+  } catch (e) {}
+  paintWorkers();
+}
+async function setWorker(area, who, on) {
+  const k = area + '|' + who;
+  if (on) WORKERS.add(k); else WORKERS.delete(k);
+  paintWorkers();
+  const r = on
+    ? await fetch(SBW, { method: 'POST', headers: { ...SBH, Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ area, who }) })
+    : await fetch(SBW + '?area=eq.' + encodeURIComponent(area) + '&who=eq.' + who, { method: 'DELETE', headers: SBH });
+  if (!r.ok) { alert('השמירה נכשלה, נסי שוב.'); await loadWorkers(); }
+}
+loadWorkers();
 loadOrders();
 loadUploads();
 if (location.hash === '#zebras') showCat(true);
