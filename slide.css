@@ -770,3 +770,6 @@ body.slide-page .practice.lesson-page { justify-content: flex-start; }
 .slide-page section.practice .sl-boxes > .dz-bubble.dz-plain,
 .slide-page section.practice.smiles-lesson .sl-boxes > .sl-box--read.dz-bubble { width: 960px; max-width: none; align-self: center; margin-inline: calc((100% - 960px) / 2); box-sizing: border-box; }
 .slide-page section.practice.practice > :is(.lesson__intro, .sl-boxes, .practice__lead) { margin-bottom: 28px; }
+/* the level numbers centred over the card; "רמת קושי" out of the row, just to their right */
+.slide-page .practice__level { position: relative; }
+.slide-page .practice__level > .practice__level-label { position: absolute; top: 0; inset-inline-start: calc(100% + 18px); white-space: nowrap; line-height: 32px; }
