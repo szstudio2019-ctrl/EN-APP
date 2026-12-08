@@ -492,15 +492,3 @@ span.abc-slide__card img { display: block; width: 100%; height: 100%; object-fit
 
 /* the practice's help window lower, at the lesson's "כל האותיות" height (clear of the zebra) */
 .slide-page .lp-help, .slide-page .lp-help-open { top: 868px; }
-/* the zebra's explanation in the help window's top bar: a round green Play, "from the start" beside it */
-.lp-help__head .lp-help__title { flex: none; }
-.lp-help__head .lp-help__close { margin-inline-start: auto; }
-.lp-help__say, .lp-help__again { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer; transition: transform .15s ease; }
-.lp-help__say { border: 0; background: linear-gradient(180deg, #b6d334 0%, #8fb31d 100%); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #d9ea9a, 0 6px 12px rgba(80, 110, 10, .25); }
-.lp-help__say svg { width: 18px; height: 18px; fill: #fff; }
-.lp-help__say .lp-help__say-stop, .lp-help__say.is-stop .lp-help__say-play { display: none; }
-.lp-help__say.is-stop .lp-help__say-stop { display: inline; }
-.lp-help__say.is-stop { background: linear-gradient(180deg, #ff6b9d 0%, #e33563 100%); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ffc2d4, 0 6px 12px rgba(227, 53, 99, .25); }
-.lp-help__again { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #a4c62c; color: #6f8f12; }
-.lp-help__again svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.lp-help__say:hover, .lp-help__again:hover { transform: scale(1.08); }

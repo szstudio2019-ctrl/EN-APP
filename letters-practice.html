@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="practice.css">
   <link rel="stylesheet" href="slide.css?v=3">
-  <link rel="stylesheet" href="letters.css?v=2">
+  <link rel="stylesheet" href="letters.css?v=3">
 </head>
 <body class="world-page practice-page slide-page">
   <!-- Island template page (Figma "האותיות של הרופא עולם 2-4").
@@ -95,6 +95,11 @@
         <div class="lesson__guide" aria-hidden="true">
           <video class="lesson__guide-img lesson__guide-loop lesson__guide-loop--front" src="assets/zebra-detective-idle.webm" autoplay muted loop playsinline preload="auto"></video>
         </div>
+        <!-- under the zebra: her explanation Play and "from the start" (as on every lesson and practice) -->
+        <div class="guide-ctl">
+          <button class="guide-ctl__restart" type="button" id="guide-restart" aria-label="ההסבר מההתחלה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>מההתחלה</span></button>
+          <button class="lesson__listen guide-ctl__play" type="button" id="guide-play" aria-label="השמעת ההסבר" data-audio="sound/01 אי זיהוי האותיות/שלב 1/תרגול - זיהוי אותיות/זיהוי אותיות - זברה.mp3"></button>
+        </div>
         <!-- right side: the island's two content pages -->
         <nav class="slide-nav" aria-label="בעמוד הזה">
           <a class="slide-nav__item" href="letters-lesson.html">
@@ -150,9 +155,6 @@
         <div class="lp-help__head" id="lp-help-head">
           <span class="lp-help__grip" aria-hidden="true"></span>
           <b class="lp-help__title">חלון עזר · שיר האותיות</b>
-          <!-- the zebra's explanation (no room under her here): a round green Play, "from the start" beside it -->
-          <button class="lp-help__say" type="button" id="lp-guide-play" aria-label="האזינו להסבר" data-audio="sound/01 אי זיהוי האותיות/שלב 1/תרגול - זיהוי אותיות/זיהוי אותיות - זברה.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lp-help__say-play" d="M8 5.5v13l10.5-6.5z"/><rect class="lp-help__say-stop" x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg></button>
-          <button class="lp-help__again" type="button" id="lp-guide-restart" aria-label="ההסבר מההתחלה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
           <button class="lp-help__close" type="button" id="lp-help-close" aria-label="סגירת חלון העזר"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
         </div>
         <audio id="abc-video" src="assets/abc-song.mp4" preload="metadata"></audio>
@@ -360,6 +362,7 @@
   </script>
   <script src="demo-rec.js"></script>
   <script src="practice.js"></script>
-  <script src="letters.js?v=2"></script>
+  <script src="guide-audio.js"></script>
+  <script src="letters.js?v=3"></script>
 </body>
 </html>

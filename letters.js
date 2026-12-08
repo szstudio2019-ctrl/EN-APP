@@ -217,31 +217,15 @@
   paint();
 })();
 
-// Letters practice: the zebra's explanation from the help window's top bar – the round green
-// Play turns into Stop while she speaks; "from the start" plays it again from its beginning
+// Letters practice: the zebra's explanation under her (guide-audio.js) and the ABC song never play
+// together – her Play / "from the start" stop the song, the song's Play stops her
 (function () {
-  const btn = document.getElementById('lp-guide-play');
-  const again = document.getElementById('lp-guide-restart');
-  if (!btn || !btn.dataset.audio) return;
-  const rec = new Audio(btn.dataset.audio);
-  rec.preload = 'auto';
-  const set = (on) => {
-    btn.classList.toggle('is-stop', on);
-    btn.setAttribute('aria-label', on ? 'עצירת ההסבר' : 'האזינו להסבר');
-  };
-  const song = () => document.getElementById('abc-video');
-  const start = () => {
-    const s = song(); if (s) s.pause();
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
-    rec.currentTime = 0;
-    rec.play().then(() => set(true)).catch(() => set(false));
-  };
-  rec.addEventListener('ended', () => set(false));
-  btn.addEventListener('click', () => {
-    if (!rec.paused) { rec.pause(); rec.currentTime = 0; set(false); return; }
-    start();
-  });
-  if (again) again.addEventListener('click', start);
-  // the song's Play stops her
-  const s = song(); if (s) s.addEventListener('play', () => { if (!rec.paused) { rec.pause(); set(false); } });
+  const btn = document.getElementById('guide-play');
+  const again = document.getElementById('guide-restart');
+  const song = document.getElementById('abc-video');
+  if (!btn || !song) return;
+  const hush = () => song.pause();
+  btn.addEventListener('click', () => { if (!btn.classList.contains('is-stop')) hush(); }, true);
+  if (again) again.addEventListener('click', hush, true);
+  song.addEventListener('play', () => { if (btn.classList.contains('is-stop')) btn.click(); });
 })();
