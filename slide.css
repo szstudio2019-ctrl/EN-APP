@@ -759,3 +759,14 @@ body.slide-page .practice.lesson-page { justify-content: flex-start; }
 .slide-page section.practice .lesson__guide.lesson__guide:has(video[src*="zebra-doctor-loop"]) { left: 10px; top: 56px; width: 447px; height: 596px; }
 /* the builder zebra (the blending island) faces the other way: mirrored */
 .slide-page section.practice .lesson__guide video[src*="zebra-blending-idle"] { scale: -1 1; }
+/* the zebra's explanation under the title (every lesson and practice): the full content column
+   wide (960px of its 972px), tighter lines, and always a clear gap above the buttons under it */
+.slide-page section.practice :is(.dz-bubble.dz-plain, .lesson__story),
+.slide-page section.practice > .practice__lead { max-width: 960px; }
+.slide-page section.practice .dz-bubble.dz-plain .lesson__story,
+.slide-page section.practice.smiles-lesson .sl-box--read.dz-bubble .lesson__story,
+.slide-page section.practice > .practice__lead { line-height: 30px; }
+/* the plain explanation inside the 740px boxes column (single, smiles) spreads past it, centred */
+.slide-page section.practice .sl-boxes > .dz-bubble.dz-plain,
+.slide-page section.practice.smiles-lesson .sl-boxes > .sl-box--read.dz-bubble { width: 960px; max-width: none; align-self: center; margin-inline: calc((100% - 960px) / 2); box-sizing: border-box; }
+.slide-page section.practice.practice > :is(.lesson__intro, .sl-boxes, .practice__lead) { margin-bottom: 28px; }
