@@ -772,6 +772,8 @@ body.slide-page .practice.lesson-page { justify-content: flex-start; }
 .slide-page section.practice.practice > :is(.lesson__intro, .sl-boxes, .practice__lead) { margin-bottom: 28px; }
 /* the level numbers centred over the card; "רמת קושי" out of the row, just to their right */
 .slide-page .practice__level { position: relative; }
-.slide-page .practice__level > .practice__level-label { position: absolute; top: 0; inset-inline-start: calc(100% + 18px); white-space: nowrap; line-height: 32px; }
+.slide-page .practice__level > .practice__level-label { position: absolute; top: 0; left: calc(100% + 18px); right: auto; white-space: nowrap; line-height: 32px; }
 /* the vowels lesson: "לשלב הקודם" hidden on the first step (the hidden attribute beats the button's display) */
 .slide-page .vw-buttons > [hidden] { display: none; }
+/* "חזרה לשיעור" / "לשלב הקודם": the arrow on the button's right side, before the words */
+.slide-page .practice__btn--back img { order: -1; }
