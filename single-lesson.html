@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css?v=2">
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="practice.css">
-  <link rel="stylesheet" href="slide.css?v=5">
+  <link rel="stylesheet" href="slide.css?v=6">
   <link rel="stylesheet" href="sentences.css">
   <link rel="stylesheet" href="single.css">
 </head>
@@ -135,7 +135,11 @@
           <button class="lesson__op lesson__op--eq" type="button" aria-label="לחבר את האותיות">=</button>
           <button class="lesson__tile lesson__tile--result" type="button"><span class="c-b">b</span><span class="c-a">o</span></button>
         </div>
-        <a class="btn-pill lesson__go" href="single-practice.html"><span>לתרגול</span><img src="assets/chevron.svg" alt="" class="btn-pill__chevron"></a>
+        <!-- back, the way the stages go forward: the previous stage's practice (stage 1: the island) -->
+        <div class="practice__buttons">
+          <a class="practice__btn practice__btn--back" href="single.html"><span>חזרה לאי</span><img src="assets/chevron.svg" alt=""></a>
+          <a class="btn-pill lesson__go" href="single-practice.html"><span>לתרגול</span><img src="assets/chevron.svg" alt="" class="btn-pill__chevron"></a>
+        </div>
       </section>
 
       <nav class="lessons" id="lessons" hidden></nav>

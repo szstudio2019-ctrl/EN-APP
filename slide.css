@@ -777,3 +777,5 @@ body.slide-page .practice.lesson-page { justify-content: flex-start; }
 .slide-page .vw-buttons > [hidden] { display: none; }
 /* "חזרה לשיעור" / "לשלב הקודם": the arrow on the button's right side, before the words */
 .slide-page .practice__btn--back img { order: -1; }
+/* the lessons' "לתרגול" beside its back button: in the buttons' row, no margin of its own */
+.slide-page .practice__buttons > .lesson__go { margin: 0; }
