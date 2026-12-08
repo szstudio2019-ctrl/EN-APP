@@ -107,6 +107,11 @@
             <span class="slide-nav__text"><b>תרגול</b><small>שלב 2 · דמו</small></span>
           </a>
         </nav>
+        <!-- under the zebra: her recorded explanation's Play and "from the start" (as on the lessons) -->
+        <div class="guide-ctl">
+          <button class="guide-ctl__restart" type="button" id="guide-restart" aria-label="ההסבר מההתחלה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>מההתחלה</span></button>
+          <button class="lesson__listen guide-ctl__play" type="button" id="guide-play" aria-label="השמעת ההסבר" data-audio="sound/07 אי צירופי האותיות/שלב 2 - ai ay/תרגול 2 - קריאת מילים עם ai ו ay/תרגול 2 - קריאת מילים עם ai ו ay - זברה.mp3"></button>
+        </div>
         <h1 class="practice__title" id="practice-title">צירוף האותיות</h1>
         <p class="slide-kicker">שלב 2</p>
         <p class="practice__lead">לגבי כל מילה – אמרו קודם את <b>שמות האותיות</b> שמרכיבות אותה, ורק אז קראו את המילה!</p>
@@ -337,5 +342,6 @@
   </script>
   <script src="demo-rec.js"></script>
   <script src="practice.js"></script>
+  <script src="guide-audio.js"></script>
 </body>
 </html>

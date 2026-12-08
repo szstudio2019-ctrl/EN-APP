@@ -107,6 +107,11 @@
             <span class="slide-nav__text"><b>תרגול</b><small>קל ומאתגר · קוראים ומקליטים</small></span>
           </a>
         </nav>
+        <!-- under the zebra: her recorded explanation's Play and "from the start" (as on the lessons) -->
+        <div class="guide-ctl">
+          <button class="guide-ctl__restart" type="button" id="guide-restart" aria-label="ההסבר מההתחלה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>מההתחלה</span></button>
+          <button class="lesson__listen guide-ctl__play" type="button" id="guide-play" aria-label="השמעת ההסבר" data-audio="sound/02 אי האותיות של הרופאה/שלב 2/תרגול - קריאת משפטים עם האות a/תרגול - קריאת משפטים עם האות a - זברה.mp3"></button>
+        </div>
         <h1 class="practice__title" id="practice-title">האותיות של הרופאה</h1>
         <p class="slide-kicker">תרגול</p>
         <p class="practice__lead sentences__lead">קראו את המשפטים ובדקו אם צדקתם, יש לפניכם כמה רמות קושי.<br><span class="sentences__star">*</span>יש מילים שתוכלו לשמוע ולהיעזר בשמיעה</p>
@@ -332,5 +337,6 @@
   <script src="world.js"></script>
   <script src="demo-rec.js"></script>
   <script src="sentences.js"></script>
+  <script src="guide-audio.js"></script>
 </body>
 </html>

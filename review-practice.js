@@ -168,6 +168,10 @@
   }
 
   function renderTopic() {
+    // which review and kind of practice is open (the zebra's Play picks her recording by it)
+    document.body.dataset.rpReview = REVIEW_NO;
+    document.body.dataset.rpTopic = TOPICS[topic] ? TOPICS[topic].name : '';
+    document.dispatchEvent(new Event('rp-topic'));
     topicsEl.querySelectorAll('.rp-topic').forEach((b, i) => {
       b.classList.toggle('is-on', i === topic);
       b.setAttribute('aria-selected', String(i === topic));
@@ -594,8 +598,31 @@
     btn.setAttribute('aria-label', on ? 'עצירת ההסבר' : 'השמעת ההסבר');
     guide.classList.toggle('is-speaking', on);
   };
+  // the zebra's recorded explanations (the recordings page), by review number and kind of practice;
+  // without one she reads the bubble aloud in the browser's voice
+  const R = 'sound/';
+  const ZEBRA = {
+    '1|תרגול אותיות': '04 אי החזרות - חזרה 1/תרגול 1 - חזרה על הצלילים שלמדנו עד עכשיו/תרגול 1 - חזרה על הצלילים שלמדנו עד עכשיו - זברה.mp3',
+    '1|תרגול משפטים': '04 אי החזרות - חזרה 1/תרגול 2 - קריאת משפטים עם הצלילים שלמדנו עד עכשיו/תרגול 2 - קריאת משפטים עם הצלילים שלמדנו עד עכשיו - זברה.mp3',
+    '2|תרגול מילים': '06 אי החזרות - חזרה 2/תרגול 2 - קריאת מילים עם הצלילים שלמדנו עד עכשיו/תרגול 2 - קריאת מילים עם הצלילים שלמדנו עד עכשיו - זברה.mp3',
+    '3|תרגול משפטים': '08 אי החזרות - חזרה 3/תרגול 2 - קריאת משפטים עם כל הצלילים/תרגול 2 - קריאת משפטים עם כל הצלילים - זברה.mp3',
+  };
+  let rec = null;
+  const stopRec = () => { if (rec) { rec.pause(); rec = null; } };
+  const recFor = () => ZEBRA[document.body.dataset.rpReview + '|' + document.body.dataset.rpTopic];
+  // another kind of practice: whatever she was saying stops
+  document.addEventListener('rp-topic', () => { if (speaking) { stopRec(); if (canSpeak) speechSynthesis.cancel(); set(false); } });
   set(false);
   btn.addEventListener('click', () => {
+    if (speaking) { stopRec(); if (canSpeak) speechSynthesis.cancel(); set(false); return; }
+    const file = recFor();
+    if (file) {
+      if (canSpeak) speechSynthesis.cancel();
+      rec = new Audio(R + file);
+      rec.addEventListener('ended', () => { rec = null; set(false); });
+      rec.play().then(() => set(true)).catch(() => { rec = null; set(false); });
+      return;
+    }
     if (!canSpeak) return;
     if (speaking) { speechSynthesis.cancel(); set(false); return; }
     const u = new SpeechSynthesisUtterance(intro.innerText.replace(/\s+/g, ' '));
@@ -614,7 +641,7 @@
     // (a moment's pause: the stopped voice reports its end before the new one starts)
     if (speaking) { btn.click(); setTimeout(() => btn.click(), 150); } else btn.click();
   });
-  window.addEventListener('pagehide', () => { if (canSpeak) speechSynthesis.cancel(); });
+  window.addEventListener('pagehide', () => { stopRec(); if (canSpeak) speechSynthesis.cancel(); });
 })();
 
 // The helper ruler (סרגל עזר): a left tab that opens, on hover or tap, a narrow
