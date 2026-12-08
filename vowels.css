@@ -147,3 +147,11 @@
 .vw-step--pink { gap: 28px; }
 .vw-cards, .vw-compare { gap: 40px; }
 .vw-list { line-height: 42px; }
+/* the tabs must not jump between tabs: slide.css's margin-top:auto (stronger selector) pushed the
+   steps down by the open tab's height – a fixed room under the bubble instead, the button at the bottom */
+.slide-page section.practice.practice > .vw-steps { margin-top: 40px; }
+/* the tabs always at the same height, whichever step is open (the steps hang from them; only
+   the button below is pushed to the bottom) */
+.slide-page section.practice.practice > .vw-steps { margin-top: 56px; }
+/* "קוראים": tighter lines */
+.vw-list { line-height: 32px; }

@@ -12,9 +12,9 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="practice.css">
-  <link rel="stylesheet" href="slide.css?v=3">
+  <link rel="stylesheet" href="slide.css?v=4">
   <link rel="stylesheet" href="letters.css?v=2">
-  <link rel="stylesheet" href="vowels.css">
+  <link rel="stylesheet" href="vowels.css?v=3">
 </head>
 <body class="world-page practice-page slide-page lesson-body">
   <!-- Island template page (Figma "האותיות של הרופא עולם 2-4").
@@ -157,7 +157,11 @@
           </div>
         </div>
         <!-- "המשך" to the next step; on the last one it leads on to the doctor island's lesson -->
-        <a class="btn-pill lesson__go" id="vw-go" href="lesson.html"><span>המשך</span><img src="assets/chevron.svg" alt="" class="btn-pill__chevron"></a>
+        <!-- "לשלב הקודם" (from the second step on) on its right, as "חזרה לשיעור" on the practice pages -->
+        <div class="practice__buttons vw-buttons">
+          <a class="practice__btn practice__btn--back" id="vw-back" href="#" role="button" hidden><span>לשלב הקודם</span><img src="assets/chevron.svg" alt=""></a>
+  <a class="btn-pill lesson__go" id="vw-go" href="lesson.html"><span>המשך</span><img src="assets/chevron.svg" alt="" class="btn-pill__chevron"></a>
+        </div>
       </section>
 
 
@@ -347,14 +351,17 @@
       const tabs = [...document.querySelectorAll('.vw-tabs [role="tab"]')];
       const go = document.getElementById('vw-go');
       const goLabel = go.querySelector('span');
+      const back = document.getElementById('vw-back');
       let at = 0;
       const show = (i) => {
         at = Math.max(0, Math.min(steps.length - 1, i));
         steps.forEach((s, k) => s.classList.toggle('is-on', k === at));
         tabs.forEach((t, k) => { t.classList.toggle('is-on', k === at); t.setAttribute('aria-selected', String(k === at)); });
         goLabel.textContent = at === steps.length - 1 ? 'לאותיות של הרופאה' : 'המשך';
+        back.hidden = at === 0;
       };
       tabs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+      back.addEventListener('click', (e) => { e.preventDefault(); show(at - 1); });
       go.addEventListener('click', (e) => { if (at < steps.length - 1) { e.preventDefault(); show(at + 1); } });
       show(0);
     })();
