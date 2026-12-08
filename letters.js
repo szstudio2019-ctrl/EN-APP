@@ -102,7 +102,7 @@
   if (!box) return;
   const head = document.getElementById('lp-help-head');
   const openBtn = document.getElementById('lp-help-open');
-  const KEY = 'en-app:letters-help:bottom'; // a new key: the window moved under the zebra
+  const KEY = 'en-app:letters-help:low'; // a new key: the window moved lower (868)
   let st = {};
   try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { st = {}; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (err) { /* storage blocked */ } };
@@ -157,8 +157,8 @@
     x = drag.x + (e.clientX - drag.px) / drag.k;
     y = drag.y + (e.clientY - drag.py) / drag.k;
     // anywhere on the stage – over the cards and the side menu too; only its
-    // top bar must stay on screen (the window starts at 130, 732 on the stage)
-    y = Math.max(-732, Math.min(1080 - 732 - 60, y));
+    // top bar must stay on screen (the window starts at 130, 868 on the stage)
+    y = Math.max(-868, Math.min(1080 - 868 - 60, y));
     x = Math.max(-130 - 250, Math.min(1920 - 130 - 80, x));
     place();
     // kept as it moves, so a refresh finds it where it was left (also when the drag is cut off)
@@ -215,4 +215,33 @@
   next.addEventListener('click', () => go(1));
   new MutationObserver(paint).observe(steps, { subtree: true, attributes: true, attributeFilter: ['class'] });
   paint();
+})();
+
+// Letters practice: the zebra's explanation from the help window's top bar – the round green
+// Play turns into Stop while she speaks; "from the start" plays it again from its beginning
+(function () {
+  const btn = document.getElementById('lp-guide-play');
+  const again = document.getElementById('lp-guide-restart');
+  if (!btn || !btn.dataset.audio) return;
+  const rec = new Audio(btn.dataset.audio);
+  rec.preload = 'auto';
+  const set = (on) => {
+    btn.classList.toggle('is-stop', on);
+    btn.setAttribute('aria-label', on ? 'עצירת ההסבר' : 'האזינו להסבר');
+  };
+  const song = () => document.getElementById('abc-video');
+  const start = () => {
+    const s = song(); if (s) s.pause();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    rec.currentTime = 0;
+    rec.play().then(() => set(true)).catch(() => set(false));
+  };
+  rec.addEventListener('ended', () => set(false));
+  btn.addEventListener('click', () => {
+    if (!rec.paused) { rec.pause(); rec.currentTime = 0; set(false); return; }
+    start();
+  });
+  if (again) again.addEventListener('click', start);
+  // the song's Play stops her
+  const s = song(); if (s) s.addEventListener('play', () => { if (!rec.paused) { rec.pause(); set(false); } });
 })();
