@@ -773,3 +773,5 @@ body.slide-page .practice.lesson-page { justify-content: flex-start; }
 /* the level numbers centred over the card; "רמת קושי" out of the row, just to their right */
 .slide-page .practice__level { position: relative; }
 .slide-page .practice__level > .practice__level-label { position: absolute; top: 0; inset-inline-start: calc(100% + 18px); white-space: nowrap; line-height: 32px; }
+/* the vowels lesson: "לשלב הקודם" hidden on the first step (the hidden attribute beats the button's display) */
+.slide-page .vw-buttons > [hidden] { display: none; }
