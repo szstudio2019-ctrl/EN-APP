@@ -3444,3 +3444,26 @@ body:not(.is-mobile) .topbar .logo__subtitle { font-weight: 400; }
    the middle, right above the centred progress line */
 .island__stats { left: 0; width: 100%; justify-content: center; }
 .island__progress { left: 50%; translate: -50% 0; }
+
+/* Finale: "אפשרות 1 / 2" at the top of the circle (for showing the client both cases) */
+.finale__opts { position: absolute; top: 34px; left: 50%; translate: -50% 0; z-index: 3; display: flex; gap: 4px; padding: 4px; border-radius: 30px; background: #f1f0fa; direction: rtl; }
+.finale__opts button { border: 0; padding: 5px 14px; border-radius: 20px; background: none; font: 600 14px 'Rubik', sans-serif; color: var(--menu-strong); cursor: pointer; }
+.finale__opts button[aria-selected="true"] { background: var(--pink); color: #fff; }
+/* the second case: not every island is done – a slider of those islands inside the circle */
+.finale--open { gap: 6px; }
+.finale--open .finale__en { font-size: 40px; margin-top: 22px; }
+.finale--open .finale__text { font-size: 23px; }
+.finale__isles { position: relative; display: flex; align-items: center; gap: 10px; direction: rtl; }
+.finale__isles-view { position: relative; width: 270px; height: 262px; }
+.finale__isle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
+.finale__isle.is-on { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+.finale__isle-img { width: 200px; height: 150px; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(36, 34, 117, .18)); }
+.finale__isle-img--none { display: block; border-radius: 50%; background: #eceaf7; }
+.finale__isle-name { font: 700 20px 'Rubik', sans-serif; color: var(--menu-strong); }
+.finale__isle-state { font: 500 15px 'Rubik', sans-serif; color: var(--pink); }
+.finale__isle .finale__btn { height: 40px; margin-top: 4px; font-size: 16px; }
+.finale__arrow { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--pink), 0 6px 12px rgba(227, 53, 99, .15); cursor: pointer; transition: transform .15s ease; }
+.finale__arrow:hover { transform: scale(1.08); }
+.finale__arrow svg { width: 20px; height: 20px; fill: none; stroke: var(--pink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.finale__count { font: 500 14px 'Rubik', sans-serif; color: #6b6f95; }
+.finale__count b { color: var(--pink); }
