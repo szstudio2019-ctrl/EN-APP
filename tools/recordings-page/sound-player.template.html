@@ -18,6 +18,9 @@
   .brand { padding: 16px 18px 10px; }
   .brand h1 { margin: 0; font-size: 19px; }
   .brand small { color: var(--muted); }
+  .zip-all { display: block; width: 100%; margin: 10px 0 0; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .zip-all:disabled, .zip-area:disabled { opacity: .75; cursor: progress; }
+  .area-head .zip-area { background: #fff; border: 1px solid var(--line); color: var(--card-ink, #1d2b7a); font: inherit; font-size: 13px; font-weight: 700; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
   .search { margin: 0 14px 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; }
   nav { overflow: auto; padding: 0 8px 20px; flex: 1; }
   nav a { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; }
@@ -226,7 +229,7 @@
 </head>
 <body>
 <aside>
-  <div class="brand"><h1>🦓 השמעות הזברה</h1><small id="stats"></small><div class="legend">מקרא: <span><i style="background:#5fd0ea"></i>תכלת – לתיקון</span><span><i style="background:#7cc98f"></i>ירוק – מאושר</span><span><i style="background:#c9b3f5"></i>סגול – עינת עובדת</span><span><i style="background:#f0d77a"></i>צהוב – שרית עובדת</span><span>✋ גררי מילה לשינוי הסדר</span></div></div>
+  <div class="brand"><h1>🦓 השמעות הזברה</h1><small id="stats"></small><button id="zipAll" class="zip-all" type="button">⬇ הורדת כל ההקלטות (ZIP)</button><div class="legend">מקרא: <span><i style="background:#5fd0ea"></i>תכלת – לתיקון</span><span><i style="background:#7cc98f"></i>ירוק – מאושר</span><span><i style="background:#c9b3f5"></i>סגול – עינת עובדת</span><span><i style="background:#f0d77a"></i>צהוב – שרית עובדת</span><span>✋ גררי מילה לשינוי הסדר</span></div></div>
   <div class="tabs"><button id="tabRec" class="on">🎧 הקלטות</button><button id="tabZeb">🦓 זברות</button><button id="tabCom">💬 הערות <span id="comCount"></span></button></div>
   <input class="search" id="q" type="search" placeholder="חיפוש הקלטה (cat, sentence, A)…">
   <nav id="menu"></nav>
@@ -412,7 +415,7 @@ function addAreas(isl, target, sec) {
     const stg = (ar.title || '').split(' › ')[0];
     box.className = 'area' + (ar.side ? ' side-folder' : '') + (stg !== lastStage ? ' stage-start' : '');
     lastStage = stg;
-    box.innerHTML = '<div class="area-head"><h3></h3><span class="n"></span><label class="who-box einat"><input type="checkbox"> עינת</label><label class="who-box sarit"><input type="checkbox"> שרית</label><label class="fix-box"><input type="checkbox"> לתיקון</label><label class="ok-box"><input type="checkbox"> מאושר</label><button class="seq">▶ השמע ברצף</button></div><div class="zrow"></div><div class="files"></div>' + (ar.sylFiles.length ? '<div class="syl-part"><div class="syl-title">🔤 מילים בהברות</div><div class="files syl-files"></div></div>' : '');
+    box.innerHTML = '<div class="area-head"><h3></h3><span class="n"></span><label class="who-box einat"><input type="checkbox"> עינת</label><label class="who-box sarit"><input type="checkbox"> שרית</label><label class="fix-box"><input type="checkbox"> לתיקון</label><label class="ok-box"><input type="checkbox"> מאושר</label><button class="seq">▶ השמע ברצף</button><button class="zip-area" type="button" title="הורדת האזור כקובץ ZIP">⬇ ZIP</button></div><div class="zrow"></div><div class="files"></div>' + (ar.sylFiles.length ? '<div class="syl-part"><div class="syl-title">🔤 מילים בהברות</div><div class="files syl-files"></div></div>' : '');
     // title: island › stage › practice (sorting numbers at the start of folder names are dropped)
     const full = [isl.name].concat(ar.title ? ar.title.split(' › ') : []).map(t => t.replace(/^\d+(\s*-)?\s+/, '')).join(' › ');
     box.querySelector('h3').textContent = full;
@@ -423,6 +426,8 @@ function addAreas(isl, target, sec) {
     // the area's key: its folder; the syllables grid keeps its own word order under "<folder>#syl"
     const akey = all[0].rel.split('/').slice(0, -1).join('/');
     box.dataset.area = akey;
+    const zb = box.querySelector('.zip-area');
+    zb.onclick = () => downloadZip(all.map(x => x.rel), full.replace(/ › /g, ' - '), akey.split('/').slice(0, -1).join('/'), zb);
     box.querySelector('.ok-box input').onchange = e => setApproved(akey, e.target.checked);
     box.querySelector('.fix-box input').onchange = e => setFix(akey, e.target.checked);
     box.querySelectorAll('.who-box input').forEach(i => i.onchange = e => setWorker(akey, i.parentNode.classList.contains('einat') ? 'einat' : 'sarit', e.target.checked));
@@ -475,6 +480,51 @@ function addAreas(isl, target, sec) {
   });
 }
 
+// ---- ZIP download: island/stage/practice folders, original file names; a correction replaces its original ----
+const LATEST_UPLOAD = {};
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(entries) { // stored (no compression), UTF-8 names
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const e of entries) {
+    const name = enc.encode(e.name), crc = crc32(e.data), sz = e.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true); h.setUint16(26, name.length, true);
+    parts.push(h.buffer, name, e.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    cen.push(c.buffer, name);
+    off += 30 + name.length + sz;
+  }
+  const cenSize = cen.reduce((a, b) => a + b.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, cenSize, true); end.setUint32(16, off, true);
+  return new Blob(parts.concat(cen, [end.buffer]), { type: 'application/zip' });
+}
+async function downloadZip(rels, zipName, stripPrefix, btn) {
+  const label = btn.textContent; btn.disabled = true;
+  const entries = new Array(rels.length); let done = 0, failed = 0, next = 0;
+  async function worker() {
+    while (next < rels.length) {
+      const i = next++, rel = rels[i];
+      try {
+        const r = await fetch(LATEST_UPLOAD[rel] || url(rel)); if (!r.ok) throw 0;
+        const name = stripPrefix && rel.startsWith(stripPrefix + '/') ? rel.slice(stripPrefix.length + 1) : rel;
+        entries[i] = { name, data: new Uint8Array(await r.arrayBuffer()) };
+      } catch (e) { failed++; }
+      btn.textContent = '⏳ ' + (++done) + '/' + rels.length;
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  const blob = makeZip(entries.filter(Boolean));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = zipName + '.zip';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  btn.textContent = label; btn.disabled = false;
+  if (failed) alert(failed + ' הקלטות לא ירדו. נסי שוב.');
+}
+
 // ---- uploads: a new recording from the computer (Supabase storage + recording_uploads) ----
 function pickUpload(rel, el) {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*,.mp3,.wav,.m4a';
@@ -499,6 +549,7 @@ function pickUpload(rel, el) {
 }
 function showUpload(u) {
   const hit = FILE_BY_REL[u.rel]; if (!hit) return;
+  LATEST_UPLOAD[u.rel] = pubUrl(u.path); // the ZIP takes the correction instead of the original
   const when = new Date(u.created_at).toLocaleDateString('he-IL');
   if (hit.el.classList.contains('zrec')) {
     // zebra: one 'קול מתוקן' card (the newest upload replaces the card)
@@ -782,6 +833,7 @@ async function setWorker(area, who, on) {
 loadWorkers();
 loadOrders();
 loadUploads();
+$('zipAll').onclick = () => downloadZip(Object.keys(FILE_BY_REL), 'הקלטות הזברה', '', $('zipAll'));
 if (location.hash === '#zebras') showCat(true);
 </script>
 </body>
