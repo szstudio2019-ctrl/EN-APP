@@ -1,0 +1,94 @@
+/* Focus mode (tour.js): the page darkens, one part is lit with a pink ring,
+   and a white bubble beside it explains it */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  direction: rtl;
+  font-family: 'Assistant', 'Rubik', sans-serif;
+}
+.tour[hidden] { display: none; }
+
+/* the lit window: its huge shadow is the dark veil around it */
+.tour__hole {
+  position: fixed;
+  border-radius: 18px;
+  box-shadow: 0 0 0 4px var(--pink, #e33563), 0 0 0 9999px rgba(18, 20, 64, .72);
+  transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease;
+  pointer-events: none;
+}
+
+.tour__tip {
+  position: fixed;
+  width: min(300px, calc(100vw - 24px));
+  padding: 18px 20px 16px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--navy, #1d2b7a);
+  box-shadow: 0 14px 40px rgba(10, 12, 50, .35);
+  transition: left .35s ease, top .35s ease;
+  outline: none;
+}
+.tour__count {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pink, #e33563);
+}
+.tour__title {
+  margin: 0 0 6px;
+  font-family: 'Rubik', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+}
+.tour__text {
+  margin: 0 0 14px;
+  font-size: 16.5px;
+  line-height: 1.45;
+}
+.tour__skip {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8a8fb3;
+  text-decoration: underline;
+}
+.tour__skip:hover { color: var(--pink, #e33563); }
+
+.tour__btns { display: flex; gap: 10px; justify-content: flex-start; }
+.tour__btns button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-family: 'Rubik', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+.tour__btns svg { width: 9px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tour__next { background: var(--pink, #e33563); color: #fff; box-shadow: 0 6px 14px rgba(227, 53, 99, .35); }
+.tour__back { border: 2px solid var(--pink, #e33563); color: var(--pink, #e33563); background: #fff; }
+.tour__back[hidden] { display: none; }
+.tour__btns button:hover { transform: translateY(-1px); }
+
+/* a small pointer toward the lit part */
+.tour__tip::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.tour__tip[data-side="right"]::after { left: -7px; top: calc(50% - 8px); }
+.tour__tip[data-side="left"]::after { right: -7px; top: calc(50% - 8px); }
+.tour__tip[data-side="below"]::after { top: -7px; left: calc(50% - 8px); }
+.tour__tip[data-side="above"]::after { bottom: -7px; left: calc(50% - 8px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__hole, .tour__tip { transition: none; }
+}

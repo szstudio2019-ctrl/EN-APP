@@ -182,6 +182,21 @@
     });
   }
 
+  // "מצב פוקוס" (under "הסבר על האתר"): the guided tour of tour.js. On the map
+  // it starts right away; elsewhere the link opens the map with it (index.html?tour)
+  if (introLink && !document.getElementById('sb-tour')) {
+    introLink.insertAdjacentHTML('afterend', `
+          <a class="sb-link sb-item" href="index.html?tour" id="sb-tour">
+            <span>מצב פוקוס</span><img src="assets/icons/help.svg" alt="">
+          </a>`);
+    document.getElementById('sb-tour').addEventListener('click', (e) => {
+      if (!window.SiteTour) return;
+      e.preventDefault();
+      setMenu(false);
+      setTimeout(() => window.SiteTour.open(), 350);
+    });
+  }
+
   // "הגרלת המשפטים": closes the menu and opens the trophy's sentence bubble
   const sentenceLink = document.getElementById('sb-sentence');
   if (sentenceLink) {
