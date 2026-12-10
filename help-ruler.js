@@ -40,12 +40,23 @@
     ['sound-cow', 'oo', 'הצליל אוּ, כמו הפרה שעושה מוּוּוּ'],
     ['sound-gamepad', 'ai / ay', 'הצליל אֵיי, כמו במילה play'],
     ['sound-smiley-sad-bandage', 'ou / ow', 'הצליל אַאוּ, כמו כשכואב: ow!'],
-    ['sound-chips', 'ch', 'הצליל צ׳, כמו במילה chips'],
     ['sound-shh', 'sh', 'הצליל ש, כמו שששש… שקט'],
+    ['sound-chips', 'ch', 'הצליל צ׳, כמו במילה chips'],
     ['review-whistling', 'ph', 'האותיות השורקות: ph נותנות את הצליל פ (f)'],
-    ['review-sounds', 'igh', 'צלילים מיוחדים: igh נותנות את הצליל אַיי, כמו high'],
     ['sound-magic', 'magic e', 'e בסוף המילה עושה קסם: האות לפניה אומרת את השם שלה (bike, bake)'],
+    ['review-sounds', 'igh', 'צלילים מיוחדים: igh נותנות את הצליל אַיי, כמו high'],
   ];
+  // Step by step: an island's page and its stages show only the sounds learned up
+  // to there (how many of ITEMS, which are in course order); on a stage the newest
+  // one is marked 'חדש'. Pages not listed (home, review, shop, profile…) show all.
+  const UPTO = {
+    smiles1: 3, 'smiles1-lesson': 3, smiles2: 4, 'smiles2-lesson': 4, smiles3: 5, 'smiles3-lesson': 5, smiles: 5,
+    'single-lesson': 6, 'single-practice': 6, single2: 7, 'single2-lesson': 7, single3: 8, 'single3-lesson': 8, single: 8,
+    blending1: 9, 'blending1-lesson': 9, blending2: 10, 'blending2-lesson': 10, blending3: 11, 'blending3-lesson': 11, blending: 11,
+    whistling1: 12, 'whistling1-lesson': 12, whistling2: 13, 'whistling2-lesson': 13, whistling3: 14, 'whistling3-lesson': 14, whistling: 14,
+    magic1: 15, 'magic1-lesson': 15, magic2: 15, 'magic2-lesson': 15, magic3: 15, 'magic3-lesson': 15, magic: 15,
+    sounds1: 16, 'sounds1-lesson': 16, sounds2: 16, 'sounds2-lesson': 16, sounds3: 16, 'sounds3-lesson': 16, sounds: 16,
+  };
   // the letters island and the doctor's island: no sounds yet – the ruler holds the ABC song
   // and every letter (a tap says it) instead of the icons
   const ABC_PAGES = ['letters', 'letters-lesson', 'letters-practice', 'vowels-lesson', 'doctor', 'lesson', 'practice',
@@ -89,11 +100,18 @@
       t.classList.remove('is-tapped'); void t.offsetWidth; t.classList.add('is-tapped');
     });
     panel.querySelector('.rp-ruler__close').addEventListener('click', () => song.pause());
-  } else panel.querySelector('.rp-ruler__list').innerHTML = ITEMS.map(([ico, tag, text]) => `
-    <li class="rp-ruler__item">
+  } else {
+    const upto = UPTO[page] || ITEMS.length;
+    const isStage = page in UPTO && !/^(smiles|single|blending|whistling|magic|sounds)$/.test(page);
+    panel.querySelector('.rp-ruler__list').innerHTML = ITEMS.slice(0, upto).map(([ico, tag, text], k) => {
+      const isNew = isStage && k === upto - 1;
+      return `
+    <li class="rp-ruler__item${isNew ? ' is-new' : ''}">
       <img src="assets/icons/cue-${ico}.webp" alt="">
-      <span><b class="rp-ruler__tag" lang="en" dir="ltr">${tag}</b><span class="rp-ruler__text">${text}</span></span>
-    </li>`).join('');
+      <span><b class="rp-ruler__tag" lang="en" dir="ltr">${tag}${isNew ? '<i class="rp-ruler__new" lang="he" dir="rtl">חדש</i>' : ''}</b><span class="rp-ruler__text">${text}</span></span>
+    </li>`;
+    }).join('');
+  }
 
   let placed = false;
   const open = () => {
