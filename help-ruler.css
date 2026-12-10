@@ -99,3 +99,34 @@
 .rp-ruler-tab img { width: 66px; height: 66px; }
 @media (max-width: 760px) { .rp-ruler-tab, .rp-ruler { display: none !important; } }
 
+
+/* the letters island and the doctor's island: the ruler holds the ABC song and the letters */
+.rp-ruler--abc { width: 268px; }
+.rp-abc { padding: 12px 12px 14px; overflow-y: auto; }
+.rp-abc__row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.rp-abc__play {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: #7cb342; color: #fff; font: 600 16px 'Rubik', sans-serif; cursor: pointer;
+}
+.rp-abc__play:hover { filter: brightness(1.06); }
+.rp-abc__ico { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .25); }
+.rp-abc__ico svg { width: 15px; height: 15px; fill: #fff; }
+.rp-abc__i-pause, .rp-abc__play.is-playing .rp-abc__i-play { display: none; }
+.rp-abc__play.is-playing .rp-abc__i-pause { display: block; }
+.rp-abc__restart {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 2px solid #7cb342; border-radius: 50%; background: #fff; cursor: pointer;
+}
+.rp-abc__restart svg { width: 20px; height: 20px; fill: none; stroke: #7cb342; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rp-abc__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.rp-abc__tile {
+  display: flex; align-items: baseline; justify-content: center; gap: 3px;
+  height: 44px; padding: 0; border: 0; border-radius: 12px;
+  background: #ffe6ee; color: #e33563; font: 700 22px 'Fredoka', 'Rubik', sans-serif; cursor: pointer;
+}
+.rp-abc__tile small { font-size: 18px; color: #242275; }
+.rp-abc__tile:hover { box-shadow: inset 0 0 0 2px #e33563; }
+.rp-abc__tile.is-tapped { animation: rp-abc-jump .45s ease; }
+@keyframes rp-abc-jump { 40% { transform: translateY(-5px) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .rp-abc__tile.is-tapped { animation: none; } }

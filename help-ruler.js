@@ -46,7 +46,50 @@
     ['review-sounds', 'igh', 'צלילים מיוחדים: igh נותנות את הצליל אַיי, כמו high'],
     ['sound-magic', 'magic e', 'e בסוף המילה עושה קסם: האות לפניה אומרת את השם שלה (bike, bake)'],
   ];
-  panel.querySelector('.rp-ruler__list').innerHTML = ITEMS.map(([ico, tag, text]) => `
+  // the letters island and the doctor's island: no sounds yet – the ruler holds the ABC song
+  // and every letter (a tap says it) instead of the icons
+  const ABC_PAGES = ['letters', 'letters-lesson', 'letters-practice', 'vowels-lesson', 'doctor', 'lesson', 'practice',
+    'sentences-lesson', 'sentences', 'doctor3-lesson', 'doctor3-practice'];
+  const page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
+  if (ABC_PAGES.includes(page)) {
+    panel.classList.add('rp-ruler--abc');
+    const list = panel.querySelector('.rp-ruler__list');
+    list.outerHTML = `<div class="rp-abc">
+        <audio class="rp-abc__song" src="assets/abc-song.mp4" preload="none"></audio>
+        <div class="rp-abc__row">
+          <button class="rp-abc__play" type="button"><span class="rp-abc__ico" aria-hidden="true"><svg class="rp-abc__i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="rp-abc__i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></span><span class="rp-abc__label">שיר ה-<span lang="en">ABC</span></span></button>
+          <button class="rp-abc__restart" type="button" aria-label="לתחילת השיר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+        </div>
+        <div class="rp-abc__grid" dir="ltr" lang="en">${'abcdefghijklmnopqrstuvwxyz'.split('').map((l) =>
+          `<button class="rp-abc__tile" type="button" data-l="${l}">${l.toUpperCase()}<small>${l}</small></button>`).join('')}</div>
+      </div>`;
+    const song = panel.querySelector('.rp-abc__song');
+    const play = panel.querySelector('.rp-abc__play');
+    const sync = () => play.classList.toggle('is-playing', !song.paused);
+    song.addEventListener('play', () => {
+      // only one song at a time: the page's own ABC song (and any other clip) steps aside
+      document.querySelectorAll('audio, video').forEach((m) => { if (m !== song && !m.muted && !m.paused) m.pause(); });
+      sync();
+    });
+    song.addEventListener('pause', sync);
+    song.addEventListener('ended', sync);
+    play.addEventListener('click', () => (song.paused ? song.play().catch(() => {}) : song.pause()));
+    panel.querySelector('.rp-abc__restart').addEventListener('click', () => { song.currentTime = 0; song.play().catch(() => {}); });
+    // a tap on a letter says it
+    panel.querySelector('.rp-abc__grid').addEventListener('click', (e) => {
+      const t = e.target.closest('.rp-abc__tile');
+      if (!t || !('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(t.dataset.l);
+      u.lang = 'en-US';
+      u.rate = 0.8;
+      const v = speechSynthesis.getVoices().find((x) => /^en-us/i.test(x.lang)) || speechSynthesis.getVoices().find((x) => /^en/i.test(x.lang));
+      if (v) u.voice = v;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      t.classList.remove('is-tapped'); void t.offsetWidth; t.classList.add('is-tapped');
+    });
+    panel.querySelector('.rp-ruler__close').addEventListener('click', () => song.pause());
+  } else panel.querySelector('.rp-ruler__list').innerHTML = ITEMS.map(([ico, tag, text]) => `
     <li class="rp-ruler__item">
       <img src="assets/icons/cue-${ico}.webp" alt="">
       <span><b class="rp-ruler__tag" lang="en" dir="ltr">${tag}</b><span class="rp-ruler__text">${text}</span></span>
