@@ -46,22 +46,32 @@
     ['sound-magic', 'magic e', 'e בסוף המילה עושה קסם: האות לפניה אומרת את השם שלה (bike, bake)'],
     ['review-sounds', 'igh', 'צלילים מיוחדים: igh נותנות את הצליל אַיי, כמו high'],
   ];
-  // Step by step: an island's page and its stages show only the sounds learned up
-  // to there (how many of ITEMS, which are in course order); on a stage the newest
-  // one is marked 'חדש'. Pages not listed (home, review, shop, profile…) show all.
-  const UPTO = {
-    smiles1: 3, 'smiles1-lesson': 3, smiles2: 4, 'smiles2-lesson': 4, smiles3: 5, 'smiles3-lesson': 5, smiles: 5,
-    'single-lesson': 6, 'single-practice': 6, single2: 7, 'single2-lesson': 7, single3: 8, 'single3-lesson': 8, single: 8,
-    blending1: 9, 'blending1-lesson': 9, blending2: 10, 'blending2-lesson': 10, blending3: 11, 'blending3-lesson': 11, blending: 11,
-    whistling1: 12, 'whistling1-lesson': 12, whistling2: 13, 'whistling2-lesson': 13, whistling3: 14, 'whistling3-lesson': 14, whistling: 14,
-    magic1: 15, 'magic1-lesson': 15, magic2: 15, 'magic2-lesson': 15, magic3: 15, 'magic3-lesson': 15, magic: 15,
-    sounds1: 16, 'sounds1-lesson': 16, sounds2: 16, 'sounds2-lesson': 16, sounds3: 16, 'sounds3-lesson': 16, sounds: 16,
-  };
   // the letters island and the doctor's island: no sounds yet – the ruler holds the ABC song
   // and every letter (a tap says it) instead of the icons
   const ABC_PAGES = ['letters', 'letters-lesson', 'letters-practice', 'vowels-lesson', 'doctor', 'lesson', 'practice',
     'sentences-lesson', 'sentences', 'doctor3-lesson', 'doctor3-practice'];
   const page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
+  // Step by step: a sound joins the ruler only once it has been learned. Each stage
+  // below, in course order, with how many of ITEMS are known after its lesson. On the
+  // stage's lesson page the ruler still has the ones before (its sound isn't learned
+  // yet); on its practice the new one is in, marked 'חדש'. The island page shows what
+  // was learned before the island. Pages not listed (home, review, shop…) show all.
+  const STAGES = [
+    ['smiles1', 3], ['smiles2', 4], ['smiles3', 5],
+    ['single', 6, 'single-lesson', 'single-practice'], ['single2', 7], ['single3', 8],
+    ['blending1', 9], ['blending2', 10], ['blending3', 11],
+    ['whistling1', 12], ['whistling2', 13], ['whistling3', 14],
+    ['magic1', 15], ['magic2', 15], ['magic3', 15],
+    ['sounds1', 16], ['sounds2', 16], ['sounds3', 16],
+  ];
+  const ISLANDS = { smiles: 2, single: 5, blending: 8, whistling: 11, magic: 14, sounds: 15 };
+  let upto = ITEMS.length, newAt = -1;
+  STAGES.forEach(([id, n, lesson = id + '-lesson', practice = id], k) => {
+    const before = k ? STAGES[k - 1][1] : 2;
+    if (page === lesson) upto = before;
+    else if (page === practice && page !== 'single') { upto = n; if (n > before) newAt = n - 1; }
+  });
+  if (page in ISLANDS) upto = ISLANDS[page];
   if (ABC_PAGES.includes(page)) {
     panel.classList.add('rp-ruler--abc');
     const list = panel.querySelector('.rp-ruler__list');
@@ -72,18 +82,38 @@
           <button class="rp-abc__restart" type="button" aria-label="לתחילת השיר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
         </div>
         <div class="rp-abc__grid" dir="ltr" lang="en">${'abcdefghijklmnopqrstuvwxyz'.split('').map((l) =>
-          `<button class="rp-abc__tile" type="button" data-l="${l}">${l.toUpperCase()}<small>${l}</small></button>`).join('')}</div>
+          `<span class="rp-abc__pair" data-i="${'abcdefghijklmnopqrstuvwxyz'.indexOf(l)}"><button class="rp-abc__tile" type="button" data-l="${l}">${l.toUpperCase()}</button><button class="rp-abc__tile rp-abc__tile--small" type="button" data-l="${l}">${l}</button></span>`).join('')}</div>
       </div>`;
     const song = panel.querySelector('.rp-abc__song');
     const play = panel.querySelector('.rp-abc__play');
-    const sync = () => play.classList.toggle('is-playing', !song.paused);
+    // as on the letters island (letters.js): the letter being sung jumps and lights up
+    // (capital blue, small pink), the ones already sung stay warm. Einat's times, A at 0:00 … Z at 0:27
+    const TIMES = [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27];
+    const pairs = [...panel.querySelectorAll('.rp-abc__pair')];
+    let last = -2;
+    let raf = 0;
+    const follow = () => {
+      let on = -1;
+      if (!song.ended && (song.currentTime > 0 || !song.paused)) {
+        for (let i = TIMES.length - 1; i >= 0; i -= 1) if (song.currentTime >= TIMES[i]) { on = i; break; }
+      }
+      if (on !== last) {
+        pairs.forEach((p, k) => { p.classList.toggle('is-on', k === on); p.classList.toggle('is-sung', on >= 0 && k < on); });
+        if (on >= 0) pairs[on].scrollIntoView({ block: 'nearest' });
+        last = on;
+      }
+      if (!song.paused && !song.ended) raf = requestAnimationFrame(follow);
+    };
+    const sync = () => { play.classList.toggle('is-playing', !song.paused && !song.ended); cancelAnimationFrame(raf); follow(); };
+    song.addEventListener('timeupdate', follow);
+    song.addEventListener('seeked', sync);
     song.addEventListener('play', () => {
       // only one song at a time: the page's own ABC song (and any other clip) steps aside
       document.querySelectorAll('audio, video').forEach((m) => { if (m !== song && !m.muted && !m.paused) m.pause(); });
       sync();
     });
     song.addEventListener('pause', sync);
-    song.addEventListener('ended', sync);
+    song.addEventListener('ended', () => { song.currentTime = 0; sync(); last = -2; pairs.forEach((p) => p.classList.remove('is-on', 'is-sung')); });
     play.addEventListener('click', () => (song.paused ? song.play().catch(() => {}) : song.pause()));
     panel.querySelector('.rp-abc__restart').addEventListener('click', () => { song.currentTime = 0; song.play().catch(() => {}); });
     // a tap on a letter says it
@@ -101,10 +131,8 @@
     });
     panel.querySelector('.rp-ruler__close').addEventListener('click', () => song.pause());
   } else {
-    const upto = UPTO[page] || ITEMS.length;
-    const isStage = page in UPTO && !/^(smiles|single|blending|whistling|magic|sounds)$/.test(page);
     panel.querySelector('.rp-ruler__list').innerHTML = ITEMS.slice(0, upto).map(([ico, tag, text], k) => {
-      const isNew = isStage && k === upto - 1;
+      const isNew = k === newAt;
       return `
     <li class="rp-ruler__item${isNew ? ' is-new' : ''}">
       <img src="assets/icons/cue-${ico}.webp" alt="">
